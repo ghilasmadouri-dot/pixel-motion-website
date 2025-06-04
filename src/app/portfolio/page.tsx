@@ -10,8 +10,10 @@ import { Search } from 'lucide-react';
 // Background animé personnalisé pour GAIA
 const GAIAAnimatedBackground = () => {
   const [particles, setParticles] = useState([]);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     const newParticles = Array.from({ length: 30 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
@@ -22,6 +24,37 @@ const GAIAAnimatedBackground = () => {
     }));
     setParticles(newParticles);
   }, []);
+
+  if (!isClient) {
+    return (
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <svg
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 -z-10 h-full w-full stroke-gray-200 [mask-image:radial-gradient(32rem_32rem_at_center,white,transparent)]"
+        >
+          <defs>
+            <pattern
+              x="50%"
+              y={-1}
+              id="portfolio-pattern"
+              width={200}
+              height={200}
+              patternUnits="userSpaceOnUse"
+            >
+              <path d="M.5 200V.5H200" fill="none" />
+            </pattern>
+          </defs>
+          <svg x="50%" y={-1} className="overflow-visible fill-gray-50">
+            <path
+              d="M-200 0h201v201h-201Z M600 0h201v201h-201Z M-400 600h201v201h-201Z M200 800h201v201h-201Z"
+              strokeWidth={0}
+            />
+          </svg>
+          <rect fill="url(#portfolio-pattern)" width="100%" height="100%" strokeWidth={0} />
+        </svg>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
@@ -110,7 +143,7 @@ const GAIAAnimatedBackground = () => {
       <motion.div
         className="absolute bottom-19 left-10 w-0.5 h-3 bg-orange-400 opacity-60"
         animate={{
-          x: [0, window?.innerWidth ? window.innerWidth - 80 : 300, 0],
+          x: [0, 400, 0],
         }}
         transition={{
           duration: 12,
@@ -360,7 +393,7 @@ const Portfolio: NextPage = () => {
         <Header />
         <div className="container mx-auto px-4 py-8 mt-24">
           <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-pretty text-green-800 mb-8 text-center">
-            Mon Portfolio
+            Notre Portfolio
           </h1>
           
           {/* Affichage des résultats du filtre */}
