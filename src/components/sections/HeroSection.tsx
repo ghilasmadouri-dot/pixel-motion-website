@@ -213,7 +213,7 @@ export default function HeroSection() {
       <AnimatedSection animation="zoom" className="my-8">
         <div className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 sm:mt-40">
           <div className="mx-auto max-w-2xl lg:mx-0">
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">Nos valeurs</h2>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">Mes valeurs</h2>
             <p className="mt-6 text-base sm:text-lg/8 text-gray-600">
              Je suis passionnée par ce que nje fais et dévoué à offrir les meilleurs résultats à mes clients. Voici mes valeurs cles :
             </p>
