@@ -174,7 +174,7 @@ const CV: NextPage = () => {
                     <div className="relative">
                       <Image
                         alt="Ghilas Madouri - Monteur Vidéo"
-                        src="/ghilas_profile.jpg"
+                        src="/photos/ghilas_avatar.png"
                         width={256}
                         height={256}
                         className="w-64 h-64 rounded-2xl object-cover border-4 border-green-200 shadow-lg hover:shadow-xl transition-all duration-300"
