@@ -4,7 +4,7 @@ import { AnimatedSection } from '@/components/animation/AnimatedSection';
 
 const stats = [
   { label: 'Une passion sans limite à part celle de notre imagination créative', value: 'Première Pro, After Effects, Da Vinci Resolve, Ciné 4D ...' },
-  { label: 'Déposez votre avis sur notre site ...', value: 'Expertise dans tous ces outils logiciels' },
+  { label: 'Déposez votre avis sur mon  site ...', value: 'Expertise dans tous ces outils logiciels' },
 ]
 
 const values = [
@@ -31,12 +31,12 @@ const values = [
   {
     name: 'Respect des délais',
     description:
-      'La gestion des délais est un facteur clef pour les créateurs de contenu et influenceurs sur le Web et les réseaux sociaux. Ce critère est pour nous un facteur clef de succès surlequel nous sommes extrêmement vigilant.',
+      'La gestion des délais est un facteur clef pour les créateurs de contenu et influenceurs sur le Web et les réseaux sociaux. Ce critère est pour moi un facteur clef de succès sur lequelje suis extrêmement vigilant.',
   },
   {
     name: 'Qualité du travail',
     description:
-     "Nos créations sont soumises à votre appréciation à date de réception, et plusieurs itérations correctives sont possibles (nous contacter pour plus d'informations).",
+     "Mes créations sont soumises à votre appréciation à date de réception, et plusieurs itérations correctives sont possibles (me contacter pour plus d'informations).",
   },
 ]
 
@@ -90,10 +90,10 @@ export default function HeroSection() {
             <div className="mx-auto max-w-2xl gap-x-14 lg:mx-0 lg:flex lg:max-w-none lg:items-center">
               <div className="relative w-full lg:max-w-xl lg:shrink-0 xl:max-w-2xl">
                 <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-pretty text-green-800 sm:text-7xl">
-                  Nous créons pour vous des vidéos façonnées avec Amour ...
+                 Je crée pour vous des vidéos façonnées avec Amour ...
                 </h1>
                 <p className="mt-8 text-base sm:text-lg font-medium text-pretty text-gray-500 sm:max-w-md sm:text-xl/8 lg:max-w-none">
-                  De la vidéo événementielle comme un mariage ou anniversaire, à la vidéo corporate pour votre entreprise, nous sommes là pour vous accompagner dans vos projets.
+                  De la vidéo événementielle comme un mariage ou anniversaire, à la vidéo corporate pour votre entreprise, je suis là pour vous accompagner dans vos projets.
                 </p>
               </div>
               <AnimatedSection animation="slide" direction="right" className="mt-8 sm:mt-0">
@@ -176,7 +176,7 @@ export default function HeroSection() {
                 Notre objectif est de vous accompagner tout au long du processus d&lsquo;laboration et de conception de l&lsquo;histoire que vous souahitez racontez dans le cadre de votre entreprise, ou avec vos amis.
               </p>
               <p className="mt-10 max-w-xl text-base/7 text-gray-700">
-                Pour celà, nous sommes en mesure de vous proposer des prestations de tounage sur site (prise de viue, prise de sons, éclairage, ...) jusqu&lsquo;à l&lsquo;édition vidéo. Nous sommes également en mesure de vous proposer des prestations de motion design et d&lsquo;effets spéciaux.
+                Pour celà, je suis en mesure de vous proposer des prestations de tounage sur site (prise de viue, prise de sons, éclairage, ...) jusqu&lsquo;à l&lsquo;édition vidéo. Je suis également en mesure de vous proposer des prestations de motion design et d&lsquo;effets spéciaux.
               </p>
             </div>
             
@@ -215,7 +215,7 @@ export default function HeroSection() {
           <div className="mx-auto max-w-2xl lg:mx-0">
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">Nos valeurs</h2>
             <p className="mt-6 text-base sm:text-lg/8 text-gray-600">
-              Nous sommes une équipe dynamique de personnes passionnées par ce que nous faisons et dévouées à offrir les meilleurs résultats à nos clients. Voici nos valeurs cles :
+             Je suis passionnée par ce que nje fais et dévoué à offrir les meilleurs résultats à mes clients. Voici mes valeurs cles :
             </p>
           </div>
           <dl className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 text-base/7 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-3">
