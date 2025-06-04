@@ -9,12 +9,12 @@ import Link from 'next/link'
 // Navigation items
 const navigation = [
   { name: 'Accueil', href: '/' },
-  { name: 'Services', href: '/services' },
-  { name: 'Tarifs', href: '/price' },
+  // { name: 'Services & Tarifs', href: '/services&price' },
+  // { name: 'Tarifs', href: '/price' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'C.V.', href: '/cv' },
   { name: 'Blog', href: '/blog' },
-  { name: 'Contactez-nous', href: '/contact' },
+  { name: 'Contactez-moi', href: '/contact' },
 ]
 
 export default function Header() {
