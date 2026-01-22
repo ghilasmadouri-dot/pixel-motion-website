@@ -23,7 +23,7 @@
     "http-proxy-middleware": "^3.0.3",
     "lucide-react": "^0.475.0",
     "mongoose": "^8.10.2",
-    "next": "15.1.7",
+    "next": "15.1.11",
     "next-auth": "^4.24.11",
     "next-sanity": "^9.8.60",
     "next-video": "^2.1.0",
