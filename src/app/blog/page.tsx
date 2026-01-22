@@ -1,270 +1,296 @@
-'use client';
-
-import { useState, useMemo, useEffect } from 'react';
-import Link from 'next/link';
+// app/blog/page.tsx
+import { Metadata } from 'next';
 import Image from 'next/image';
-import { client } from '@/sanity/lib/client';
-import { urlFor } from '@/sanity/lib/client';
-import Footer from '@/components/layout/Footer';
+import Link from 'next/link';
 import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer';
+import BackgroundPattern from '@/components/ui/BackgroundPattern';
+import { Calendar, Clock, ArrowRight } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Blog',
+  description: 'Conseils, tutoriels et actualités sur le motion design, le montage vidéo et les effets spéciaux.',
+  keywords: [
+    'blog motion design',
+    'tutoriels vidéo',
+    'conseils montage',
+    'astuces After Effects',
+    'formation vidéo',
+  ],
+};
 
 // Types
-export interface Post {
-  _id: string;
+interface BlogPost {
+  slug: string;
   title: string;
-  slug: { current: string };
-  publishedAt?: string;
-  mainImage?: {
-    alt?: string;
-    asset: {
-      _ref: string;
-    };
+  excerpt: string;
+  coverImage?: string;
+  publishedAt: string;
+  readingTime: number;
+  category: string;
+  author: {
+    name: string;
+    image?: string;
   };
-  excerpt?: string;
-  author?: string;
-  categories?: { title: string }[];
 }
 
-// Requête GROQ pour récupérer les articles et les catégories
-const query = `{
-  "posts": *[_type == "post"] | order(publishedAt desc) {
-    _id,
-    title,
-    slug,
-    publishedAt,
-    mainImage,
-    "excerpt": pt::text(body),
-    "author": author->name,
-    "categories": categories[]->{
-      title
-    }
+// Articles de démonstration
+const posts: BlogPost[] = [
+  {
+    slug: 'tendances-motion-design-2025',
+    title: 'Les tendances du motion design en 2025',
+    excerpt: 'Découvrez les nouvelles tendances qui façonnent l\'industrie du motion design cette année. De l\'animation 3D aux micro-interactions, en passant par l\'IA générative.',
+    coverImage: '/photos/blog/motion-trends.jpg',
+    publishedAt: '2025-01-15',
+    readingTime: 5,
+    category: 'Tendances',
+    author: {
+      name: 'Florent Lefèvre',
+      image: '/photos/team/florent.jpg',
+    },
   },
-  "categories": *[_type == "category"].title
-}`;
+  {
+    slug: 'optimiser-workflow-premiere-pro',
+    title: 'Optimiser son workflow dans Premiere Pro',
+    excerpt: 'Conseils et astuces pour gagner du temps et améliorer votre efficacité dans Adobe Premiere Pro. Raccourcis, proxies, et organisation de projet.',
+    coverImage: '/photos/blog/premiere-workflow.jpg',
+    publishedAt: '2025-01-10',
+    readingTime: 8,
+    category: 'Tutoriels',
+    author: {
+      name: 'Florent Lefèvre',
+      image: '/photos/team/florent.jpg',
+    },
+  },
+  {
+    slug: 'colorimetrie-video-guide',
+    title: 'Guide complet de la colorimétrie vidéo',
+    excerpt: 'Maîtrisez l\'art de l\'étalonnage couleur pour donner vie à vos créations vidéo. LUTs, scopes, et techniques professionnelles.',
+    coverImage: '/photos/blog/color-grading.jpg',
+    publishedAt: '2025-01-05',
+    readingTime: 12,
+    category: 'Techniques',
+    author: {
+      name: 'Florent Lefèvre',
+      image: '/photos/team/florent.jpg',
+    },
+  },
+  {
+    slug: 'after-effects-expressions-bases',
+    title: 'Les bases des expressions After Effects',
+    excerpt: 'Apprenez à utiliser les expressions pour automatiser vos animations et créer des effets dynamiques dans After Effects.',
+    coverImage: '/photos/blog/ae-expressions.jpg',
+    publishedAt: '2024-12-28',
+    readingTime: 10,
+    category: 'Tutoriels',
+    author: {
+      name: 'Florent Lefèvre',
+      image: '/photos/team/florent.jpg',
+    },
+  },
+  {
+    slug: 'choisir-format-video-export',
+    title: 'Bien choisir son format d\'export vidéo',
+    excerpt: 'H.264, ProRes, DNxHD... Quel format choisir pour vos exports ? Guide complet des codecs et conteneurs vidéo.',
+    coverImage: '/photos/blog/video-formats.jpg',
+    publishedAt: '2024-12-20',
+    readingTime: 7,
+    category: 'Techniques',
+    author: {
+      name: 'Florent Lefèvre',
+      image: '/photos/team/florent.jpg',
+    },
+  },
+  {
+    slug: 'creer-showreel-efficace',
+    title: 'Comment créer un showreel efficace',
+    excerpt: 'Les secrets d\'un showreel qui capte l\'attention. Structure, durée, musique et sélection des meilleurs travaux.',
+    coverImage: '/photos/blog/showreel.jpg',
+    publishedAt: '2024-12-15',
+    readingTime: 6,
+    category: 'Conseils',
+    author: {
+      name: 'Florent Lefèvre',
+      image: '/photos/team/florent.jpg',
+    },
+  },
+];
 
-// Fonction pour formater la date
-const formatDate = (dateString: string) => {
+// Catégories
+const categories = ['Tous', 'Tendances', 'Tutoriels', 'Techniques', 'Conseils'];
+
+// Formater la date
+const formatDate = (dateString: string): string => {
   return new Date(dateString).toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'long',
-    year: 'numeric'
+    year: 'numeric',
   });
 };
 
 export default function BlogPage() {
-  // États pour les données
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-
-  // Charger les données au montage
-  useEffect(() => {
-    const fetchBlogData = async () => {
-      try {
-        const data = await client.fetch(query);
-        
-        setPosts(data.posts);
-        setCategories(data.categories);
-      } catch (error) {
-        console.error('Erreur lors de la récupération des données du blog :', error);
-      }
-    };
-
-    fetchBlogData();
-  }, []);
-
-  // État pour la catégorie sélectionnée
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-
-  // État pour la recherche par titre
-  const [searchQuery, setSearchQuery] = useState<string>('');
-
-  // Filtrer les articles par catégorie et titre
-  const filteredPosts = useMemo(() => {
-    return posts.filter(post => {
-      // Filtrage par catégorie
-      const categoryMatch = selectedCategory 
-        ? post.categories?.some(cat => cat.title === selectedCategory)
-        : true;
-
-      // Filtrage par titre (insensible à la casse)
-      const titleMatch = post.title.toLowerCase().includes(searchQuery.toLowerCase());
-
-      return categoryMatch && titleMatch;
-    });
-  }, [posts, selectedCategory, searchQuery]);
-
   return (
     <>
-    <Header />
-    <div className="container mx-auto mt-20 px-4 py-8">
-      <h1 className="text-4xl font-bold mb-8 text-center">Notre Blog</h1>
+      <BackgroundPattern />
+      
+      <div className="relative z-20 min-h-screen">
+        <Header />
+        
+        <main className="pt-24">
+          {/* Hero */}
+          <section className="py-16 sm:py-24">
+            <div className="mx-auto max-w-7xl px-6 lg:px-8">
+              <div className="mx-auto max-w-2xl text-center">
+                <h1 className="text-4xl font-bold tracking-tight text-green-800 sm:text-5xl">
+                  Le Blog
+                </h1>
+                <p className="mt-6 text-lg leading-8 text-gray-600">
+                  Conseils, tutoriels et actualités du monde de la création vidéo 
+                  et du motion design.
+                </p>
+              </div>
 
-      {/* Champ de recherche */}
-      <div className="flex justify-center mb-8">
-        <input 
-          type="text" 
-          placeholder="Rechercher un article..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full max-w-md px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-      </div>
-
-      {/* Filtres de catégories */}
-      <div className="flex justify-center mb-12">
-        <div className="flex flex-wrap gap-3 justify-center">
-          {/* Bouton Tous */}
-          <button
-            onClick={() => setSelectedCategory(null)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-              selectedCategory === null
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-            }`}
-          >
-            Tous les articles
-          </button>
-
-          {/* Boutons de catégories */}
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                selectedCategory === category
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-              }`}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Compteur d'articles */}
-      <div className="text-center mb-8 text-gray-600">
-        <p>
-          {filteredPosts.length} article{filteredPosts.length !== 1 ? 's' : ''} 
-          {selectedCategory ? ` dans la catégorie "${selectedCategory}"` : ''}
-          {searchQuery ? ` correspondant à "${searchQuery}"` : ''}
-        </p>
-      </div>
-
-      {/* Grille d'articles */}
-      {filteredPosts.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredPosts.map(post => (
-            <div 
-              key={post._id} 
-              className="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2"
-            >
-              {/* Image de couverture */}
-              {post.mainImage && (
-                <Link href={`/blog/${post.slug.current}`}>
-                  <div className="relative h-56 w-full">
-                    <Image
-                      src={urlFor(post.mainImage).width(600).height(400).url()}
-                      alt={post.mainImage.alt || post.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                </Link>
-              )}
-
-              {/* Contenu de l'article */}
-              <div className="p-6">
-                {/* Catégories */}
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {post.categories?.map(category => (
-                    <span
-                      key={category.title}
-                      onClick={() => setSelectedCategory(category.title)}
-                      className={`px-2 py-1 text-xs rounded-full cursor-pointer ${
-                        category.title === selectedCategory
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
-                      }`}
-                    >
-                      {category.title}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Titre */}
-                <h2 className="text-xl font-bold mb-3 hover:text-blue-600">
-                  <Link href={`/blog/${post.slug.current}`}>
-                    {post.title}
-                  </Link>
-                </h2>
-
-                {/* Extrait */}
-                {post.excerpt && (
-                  <p className="text-gray-600 mb-4 line-clamp-3">{post.excerpt}</p>
-                )}
-
-                {/* Métadonnées */}
-                <div className="flex justify-between items-center text-sm text-gray-500">
-                  {post.publishedAt && (
-                    <time dateTime={post.publishedAt}>
-                      {formatDate(post.publishedAt)}
-                    </time>
-                  )}
-                  
-                  {post.author && (
-                    <span>Par {post.author}</span>
-                  )}
-                </div>
-
-                {/* Lien de lecture */}
-                <div className="mt-4">
-                  <Link
-                    href={`/blog/${post.slug.current}`}
-                    className="inline-flex items-center text-blue-600 hover:text-blue-800 font-semibold"
+              {/* Filtres par catégorie */}
+              <div className="mt-10 flex flex-wrap justify-center gap-3">
+                {categories.map((category) => (
+                  <button
+                    key={category}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      category === 'Tous'
+                        ? 'bg-green-600 text-white'
+                        : 'bg-white text-gray-700 hover:bg-green-50 ring-1 ring-gray-200'
+                    }`}
                   >
-                    Lire l'article
-                    <svg 
-                      className="w-4 h-4 ml-2" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      viewBox="0 0 24 24" 
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path 
-                        strokeLinecap="round" 
-                        strokeLinejoin="round" 
-                        strokeWidth="2" 
-                        d="M14 5l7 7m0 0l-7 7m7-7H3"
-                      />
-                    </svg>
-                  </Link>
-                </div>
+                    {category}
+                  </button>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
-      ) : (
-        // Message si aucun article ne correspond au filtre
-        <div className="bg-gray-100 rounded-lg p-8 text-center">
-          <p className="text-lg text-gray-600 mb-4">
-            Aucun article trouvé 
-            {selectedCategory ? ` dans la catégorie "${selectedCategory}"` : ''}
-            {searchQuery ? ` correspondant à "${searchQuery}"` : ''}
-          </p>
-          <button
-            onClick={() => {
-              setSelectedCategory(null);
-              setSearchQuery('');
-            }}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-          >
-            Réinitialiser les filtres
-          </button>
-        </div>
-      )}
-    </div>
-    <Footer />
-</>
+          </section>
+
+          {/* Grille d'articles */}
+          <section className="py-8 pb-24">
+            <div className="mx-auto max-w-7xl px-6 lg:px-8">
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {posts.map((post) => (
+                  <article
+                    key={post.slug}
+                    className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-lg hover:shadow-xl transition-shadow duration-300"
+                  >
+                    {/* Image */}
+                    <div className="relative aspect-[16/9] overflow-hidden">
+                      {post.coverImage ? (
+                        <Image
+                          src={post.coverImage}
+                          alt={post.title}
+                          fill
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-green-600" />
+                      )}
+                      
+                      {/* Badge catégorie */}
+                      <div className="absolute top-4 left-4">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/90 text-green-700 backdrop-blur-sm">
+                          {post.category}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Contenu */}
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div className="flex-1">
+                        {/* Métadonnées */}
+                        <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
+                          <span className="flex items-center gap-1">
+                            <Calendar className="h-4 w-4" />
+                            {formatDate(post.publishedAt)}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-4 w-4" />
+                            {post.readingTime} min
+                          </span>
+                        </div>
+
+                        {/* Titre */}
+                        <h2 className="text-xl font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
+                          <Link href={`/blog/${post.slug}`}>
+                            <span className="absolute inset-0" />
+                            {post.title}
+                          </Link>
+                        </h2>
+
+                        {/* Extrait */}
+                        <p className="mt-3 text-gray-600 line-clamp-3">
+                          {post.excerpt}
+                        </p>
+                      </div>
+
+                      {/* Auteur */}
+                      <div className="mt-6 flex items-center gap-3">
+                        {post.author.image && (
+                          <Image
+                            src={post.author.image}
+                            alt={post.author.name}
+                            width={36}
+                            height={36}
+                            className="rounded-full"
+                          />
+                        )}
+                        <span className="text-sm font-medium text-gray-900">
+                          {post.author.name}
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              {/* Pagination ou Load More */}
+              <div className="mt-12 text-center">
+                <button className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors">
+                  Charger plus d'articles
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Newsletter */}
+          <section className="py-16 bg-green-600">
+            <div className="mx-auto max-w-7xl px-6 lg:px-8">
+              <div className="mx-auto max-w-2xl text-center">
+                <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Restez informé
+                </h2>
+                <p className="mt-4 text-lg text-green-100">
+                  Recevez nos derniers articles et tutoriels directement dans votre boîte mail.
+                </p>
+                <form className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+                  <input
+                    type="email"
+                    placeholder="Votre adresse email"
+                    className="flex-1 max-w-md rounded-lg border-0 px-4 py-3 text-gray-900 shadow-sm ring-1 ring-inset ring-white/20 placeholder:text-gray-400 focus:ring-2 focus:ring-white"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-green-600 shadow-sm hover:bg-green-50 transition-colors"
+                  >
+                    S'abonner
+                  </button>
+                </form>
+                <p className="mt-4 text-xs text-green-200">
+                  Pas de spam, désinscription possible à tout moment.
+                </p>
+              </div>
+            </div>
+          </section>
+        </main>
+        
+        <Footer />
+      </div>
+    </>
   );
 }

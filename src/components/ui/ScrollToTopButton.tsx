@@ -1,47 +1,55 @@
-'use client';
+'use client'
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 
-const ScrollToTopButton = () => {
+interface ScrollToTopButtonProps {
+  threshold?: number;
+  smooth?: boolean;
+}
+
+export default function ScrollToTopButton({
+  threshold = 400,
+  smooth = true,
+}: ScrollToTopButtonProps) {
   const [isVisible, setIsVisible] = useState(false);
 
-  // Fonction pour vérifier la position de défilement
-  const checkScrollPosition = () => {
-    // Affiche le bouton quand l'utilisateur a défilé de 300px
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    setIsVisible(scrollTop > 300);
-  };
+  // Gérer la visibilité du bouton
+  const handleScroll = useCallback(() => {
+    const scrollTop = window.scrollY;
+    setIsVisible(scrollTop > threshold);
+  }, [threshold]);
 
-  // Fonction pour remonter en haut de la page
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [handleScroll]);
+
+  // Remonter en haut
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth' // Animation de défilement fluide
+      behavior: smooth ? 'smooth' : 'auto',
     });
   };
 
-  useEffect(() => {
-    // Ajoute l'écouteur d'événement au montage du composant
-    window.addEventListener('scroll', checkScrollPosition);
-    
-    // Nettoie l'écouteur d'événement lors du démontage
-    return () => {
-      window.removeEventListener('scroll', checkScrollPosition);
-    };
-  }, []);
-
   return (
-    <button
-      className={`fixed z-50 p-3 bg-primary text-white rounded-full shadow-lg transition-all duration-300 hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50 ${
-        isVisible ? 'opacity-100 right-6 bottom-6' : 'opacity-0 right-6 bottom-6 pointer-events-none'
-      }`}
-      onClick={scrollToTop}
-      aria-label="Retour en haut de la page"
-    >
-      <ArrowUp size={24} />
-    </button>
+    <AnimatePresence>
+      {isVisible && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.8, y: 20 }}
+          transition={{ duration: 0.2 }}
+          onClick={scrollToTop}
+          className="fixed bottom-8 right-8 z-50 p-3 rounded-full bg-green-600 text-white shadow-lg hover:bg-green-500 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors"
+          aria-label="Remonter en haut de la page"
+          title="Remonter en haut"
+        >
+          <ArrowUp className="h-6 w-6" />
+        </motion.button>
+      )}
+    </AnimatePresence>
   );
-};
-
-export default ScrollToTopButton;
+}

@@ -1,35 +1,23 @@
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { Inter } from 'next/font/google'
 import CookieConsentBanner from '../components/ui/CookieConsentBanner';
 import "./globals.css";
-
 import NextAuthSessionProvider from './AuthProvider'
+
 const inter = Inter({ subsets: ['latin'] })
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | Gaïa Motion Design',
-    default: 'Gaïa MD',
+    template: '%s | GM Post Prod',
+    default: 'GM Post Prod - Ghilas Madouri',
   },
-  description: 'Studio de création numérique spécialisée dans le motion design, l\'animation et le montage video.',
-  keywords: ['Motion Design', 'Gaïa', 'Studio cratif', 'Montage vidéo'],
-  authors: [{ name: 'Florent LEFEVRE' }],
-  creator: 'Gaïa Motion Design',
-  publisher: 'Gaïa Motion Design',
+  description: 'Studio de création numérique spécialisé dans le motion design, l\'animation et le montage vidéo.',
+  keywords: ['Motion Design', 'GM Post Prod', 'Ghilas Madouri', 'Studio créatif', 'Montage vidéo'],
+  authors: [{ name: 'Ghilas Madouri' }],
+  creator: 'GM Post Prod',
+  publisher: 'GM Post Prod',
   formatDetection: {
     email: true,
     address: true,
@@ -43,16 +31,15 @@ export default function RootLayout({
   children: React.ReactNode 
 }) {
   return (
-    <html lang="fr">
-      <body>
+    <html lang="fr" className="bg-gray-50">
+      <body className={inter.className}>
         <NextAuthSessionProvider>
-             {children}
-               <CookieConsentBanner />
-             <Analytics />
-             <SpeedInsights />
+          {children}
+          <CookieConsentBanner />
+          <Analytics />
+          <SpeedInsights />
         </NextAuthSessionProvider>
       </body>
     </html>
   )
 }
-

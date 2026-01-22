@@ -1,15 +1,12 @@
 import { withNextVideo } from 'next-video/process';
 const { createProxyMiddleware } = require('http-proxy-middleware');
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-
   reactStrictMode: true,
   
   env: {
     MONGODB_URI: process.env.MONGODB_URI,
   },
-
   images: {
     remotePatterns: [
       {
@@ -24,14 +21,28 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'via.placeholder.com',
       },
-       {
+      {
         protocol: 'https',
         hostname: 'cdn.sanity.io',
         pathname: '**',
       },
+      {
+        protocol: 'https',
+        hostname: 'img.youtube.com',
+        pathname: '**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'i.ytimg.com',
+        pathname: '**',
+      },
+      {
+      protocol: 'https',
+      hostname: 'upload.wikimedia.org',
+      pathname: '**',
+    }
     ],
   },
-
   async headers() {
     return [
       {
@@ -45,29 +56,22 @@ const nextConfig = {
       },
     ];
   },
-
   serverRuntimeConfig: {
-    port: 3000, // ou un autre port de votre choix
+    port: 3000,
   },
-
   async rewrites() {
-      return [
-        {
-          source: '/robot.txt',
-          destination: '/api/robot',
-        },
-      ];
-    },
-
-    eslint: {
-        ignoreDuringBuilds: true,
+    return [
+      {
+        source: '/robot.txt',
+        destination: '/api/robot',
       },
-
-    typescript: {
-      // Désactive la vérification TypeScript pendant le build
-      ignoreBuildErrors: true,
-    },
-
+    ];
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
 };
-
 export default withNextVideo(nextConfig);

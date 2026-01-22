@@ -1,61 +1,155 @@
 // app/api/videos/route.ts
-import dbConnect from '@/lib/mongodb';
-import VideoModel, { IVideo } from '@/models/Video';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
-import { authOptions } from '../auth/[...nextauth]/route';
+import { z } from 'zod';
+import dbConnect from '@/lib/mongodb';
+import VideoModel, { IVideo } from '@/models/Video';
+import { authOptions } from '@/lib/auth';
 
-// Interface pour la réponse standardisée
-interface ApiResponse<T> {
+// Schéma de validation pour la création de vidéo
+const createVideoSchema = z.object({
+  title: z
+    .string()
+    .min(1, 'Le titre est requis')
+    .max(200, 'Le titre ne peut pas dépasser 200 caractères')
+    .trim(),
+  description: z
+    .string()
+    .max(2000, 'La description ne peut pas dépasser 2000 caractères')
+    .trim()
+    .optional(),
+  videoUrl: z
+    .string()
+    .url('URL de vidéo invalide')
+    .trim(),
+  thumbnailUrl: z
+    .string()
+    .url('URL de miniature invalide')
+    .trim()
+    .optional()
+    .or(z.literal('')),
+  category: z
+    .string()
+    .max(100, 'La catégorie ne peut pas dépasser 100 caractères')
+    .trim()
+    .optional(),
+  tags: z
+    .array(z.string().trim())
+    .max(20, 'Maximum 20 tags autorisés')
+    .optional(),
+  active: z
+    .boolean()
+    .default(true),
+});
+
+// Interface pour la réponse API
+interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   message?: string;
+  errors?: z.ZodError['errors'];
 }
 
-// GET - Récupérer toutes les vidéos
+// Helper pour créer des réponses d'erreur
+function errorResponse(
+  message: string, 
+  status: number, 
+  errors?: z.ZodError['errors']
+): NextResponse<ApiResponse> {
+  return NextResponse.json(
+    { success: false, message, errors },
+    { status }
+  );
+}
+
+// Helper pour créer des réponses de succès
+function successResponse<T>(
+  data: T, 
+  status: number = 200
+): NextResponse<ApiResponse<T>> {
+  return NextResponse.json(
+    { success: true, data },
+    { status }
+  );
+}
+
+/**
+ * GET - Récupérer toutes les vidéos
+ * Les utilisateurs non authentifiés ne voient que les vidéos actives
+ */
 export async function GET(
   request: NextRequest
 ): Promise<NextResponse<ApiResponse<IVideo[]>>> {
   try {
-    // Vérifier l'authentification pour les routes d'administration
     const session = await getServerSession(authOptions);
-    const isAdmin = request.nextUrl.pathname.startsWith('/api/admin');
     
-    if (isAdmin && !session) {
-      return NextResponse.json(
-        { success: false, message: 'Non autorisé' },
-        { status: 401 }
-      );
-    }
-
     await dbConnect();
     
-    // Construire la requête
-    const query: any = {};
+    // Construire la requête selon les permissions
+    const query: Record<string, unknown> = {};
     
-    // Pour les utilisateurs non-admin, ne montrer que les vidéos actives
-    if (!isAdmin && !session) {
+    // Les utilisateurs non connectés ne voient que les vidéos actives
+    if (!session) {
       query.active = true;
     }
     
-    const videos = await VideoModel.find(query).sort({ createdAt: -1 });
+    // Filtrer par catégorie si spécifié
+    const { searchParams } = new URL(request.url);
+    const category = searchParams.get('category');
+    if (category) {
+      query.category = category;
+    }
     
-    return NextResponse.json(
-      { success: true, data: videos },
+    // Pagination
+    const page = parseInt(searchParams.get('page') || '1', 10);
+    const limit = Math.min(parseInt(searchParams.get('limit') || '50', 10), 100);
+    const skip = (page - 1) * limit;
+    
+    const [videos, total] = await Promise.all([
+      VideoModel
+        .find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      VideoModel.countDocuments(query),
+    ]);
+    
+    // Ajouter les métadonnées de pagination dans la réponse
+    const response = NextResponse.json(
+      { 
+        success: true, 
+        data: videos,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+        }
+      },
       { status: 200 }
     );
+    
+    // Cache pour les utilisateurs non authentifiés
+    if (!session) {
+      response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    }
+    
+    return response;
+    
   } catch (error) {
     console.error('Erreur GET videos:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Une erreur est survenue';
-    
-    return NextResponse.json(
-      { success: false, message: errorMessage },
-      { status: 500 }
+    return errorResponse(
+      error instanceof Error ? error.message : 'Une erreur est survenue',
+      500
     );
   }
 }
 
-// POST - Créer une nouvelle vidéo
+/**
+ * POST - Créer une nouvelle vidéo
+ * Requiert une authentification
+ */
 export async function POST(
   request: NextRequest
 ): Promise<NextResponse<ApiResponse<IVideo>>> {
@@ -64,28 +158,40 @@ export async function POST(
     const session = await getServerSession(authOptions);
     
     if (!session) {
-      return NextResponse.json(
-        { success: false, message: 'Non autorisé' },
-        { status: 401 }
+      return errorResponse('Non autorisé', 401);
+    }
+    
+    // Parser le body
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponse('Corps de requête invalide', 400);
+    }
+    
+    // Valider les données
+    const validationResult = createVideoSchema.safeParse(body);
+    
+    if (!validationResult.success) {
+      return errorResponse(
+        'Données invalides',
+        400,
+        validationResult.error.errors
       );
     }
-
-    const body = await request.json();
+    
     await dbConnect();
     
-    const video = await VideoModel.create(body);
+    // Créer la vidéo
+    const video = await VideoModel.create(validationResult.data);
     
-    return NextResponse.json(
-      { success: true, data: video },
-      { status: 201 }
-    );
+    return successResponse(video, 201);
+    
   } catch (error) {
     console.error('Erreur POST video:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Une erreur est survenue';
-    
-    return NextResponse.json(
-      { success: false, message: errorMessage },
-      { status: 400 }
+    return errorResponse(
+      error instanceof Error ? error.message : 'Une erreur est survenue',
+      400
     );
   }
 }

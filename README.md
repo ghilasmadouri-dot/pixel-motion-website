@@ -1,45 +1,72 @@
-Web site prototype for GAIA MOTION DESIGN Studio
+# 🔧 GM Post Prod - Corrections
 
-Techno : react.js, next.js, ...
+## Fichiers corrigés
 
-<img width="247" alt="logo_HD_clean_transparent" src="https://github.com/user-attachments/assets/e56b8a60-8091-410c-9d2a-7bef1eb36635" />
+### Changements principaux :
 
-![website_gaia_motion_design](https://github.com/user-attachments/assets/78cbfd7d-3437-4b67-b179-b2df0984a227)
+1. **Renommage "Gaïa" → "GM Post Prod / Ghilas Madouri"**
+   - `layout.tsx` : métadonnées
+   - `Header.tsx` : titre
+   - `Footer.tsx` : copyright
 
+2. **Sécurité EmailJS** (`contact/page.tsx`)
+   - Les credentials sont maintenant dans les variables d'environnement
+   - Plus de données sensibles dans le code
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+3. **Bug CSS corrigé** (`page.tsx`)
+   - `--header-header` → `--header-height`
 
-## Getting Started
+4. **Orthographe corrigée** (`HeroSection.tsx`)
+   - "l'laboration" → "l'élaboration"
+   - "souahitez" → "souhaitez"
+   - "celà" → "cela"
+   - "tounage" → "tournage"
+   - "prise de viue" → "prise de vue"
+   - "nje fais" → "je fais"
+   - "passionnée" → "passionné"
 
-First, run the development server:
+5. **Navigation** (`Header.tsx`)
+   - `<a>` → `<Link>` pour le routing Next.js
+   - Logo activé
+
+---
+
+## 📦 Installation
+
+### Étape 1 : Copier les fichiers
+
+Extraire le ZIP et copier les fichiers dans votre projet :
+
+```
+src/app/layout.tsx           → remplacer
+src/app/page.tsx             → remplacer  
+src/app/contact/page.tsx     → remplacer
+src/components/layout/       → remplacer tout le dossier
+src/components/sections/     → remplacer tout le dossier
+src/components/animation/    → remplacer tout le dossier
+src/components/ui/           → remplacer tout le dossier
+```
+
+### Étape 2 : Configurer les variables d'environnement
+
+Créer ou modifier `.env.local` à la racine du projet :
+
+```env
+# EmailJS
+NEXT_PUBLIC_EMAILJS_SERVICE_ID=service_awoq1hr
+NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=template_fdqf8su
+NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=jDPWkjBpZnur8ac7I
+```
+
+### Étape 3 : Redémarrer le serveur
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ⚠️ Important
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Ne pas modifier les credentials EmailJS dans `.env.local` sauf si vous créez votre propre compte EmailJS
+- Le fichier `.env.local` ne doit **jamais** être commité sur Git (déjà dans `.gitignore`)

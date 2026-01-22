@@ -1,236 +1,290 @@
-// src/app/blog/[slug]/page.tsx
-import Image from 'next/image'
-import Link from 'next/link'
+// app/blog/[slug]/page.tsx
+import { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import { PortableText } from '@portabletext/react'
-import { clientFetch, urlFor } from '@/sanity/lib/client'
+import BackgroundPattern from '@/components/ui/BackgroundPattern';
+import { Calendar, Clock, ArrowLeft, Share2, Twitter, Linkedin, Facebook } from 'lucide-react';
 
-// Requête pour récupérer un article spécifique
-const query = `*[_type == "post" && slug.current == $slug][0] {
-  _id,
-  title,
-  slug,
-  mainImage,
-  body,
-  publishedAt,
-  "author": author->{name, image, slug},
-  "categories": categories[]->title
-}`
-
-// Fonction pour formater la date
-function formatDate(date: string) {
-  if (!date) return '';
-  return new Date(date).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  })
+// Types
+interface BlogPost {
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  coverImage?: string;
+  publishedAt: string;
+  readingTime: number;
+  category: string;
+  tags: string[];
+  author: {
+    name: string;
+    image?: string;
+    bio?: string;
+  };
 }
 
-// Configuration simplifiée de PortableText
-const portableTextComponents = {
-  block: {
-    // Styles par défaut pour chaque type de bloc
-    normal: ({children}: any) => <p className="mb-4">{children}</p>,
-    h1: ({children}: any) => <h1 className="text-3xl font-bold my-6">{children}</h1>,
-    h2: ({children}: any) => <h2 className="text-2xl font-bold my-5">{children}</h2>,
-    h3: ({children}: any) => <h3 className="text-xl font-bold my-4">{children}</h3>,
-    blockquote: ({children}: any) => <blockquote className="border-l-4 border-gray-500 pl-4 my-4 italic">{children}</blockquote>,
-  },
-  list: {
-    bullet: ({children}: any) => <ul className="list-disc pl-5 my-4">{children}</ul>,
-    number: ({children}: any) => <ol className="list-decimal pl-5 my-4">{children}</ol>,
-  },
-  listItem: {
-    bullet: ({children}: any) => <li className="mb-1">{children}</li>,
-    number: ({children}: any) => <li className="mb-1">{children}</li>,
-  },
-  marks: {
-    strong: ({children}: any) => <strong>{children}</strong>,
-    em: ({children}: any) => <em>{children}</em>,
-    code: ({children}: any) => <code className="bg-gray-100 px-1 rounded">{children}</code>,
-    link: ({value, children}: any) => {
-      const target = (value?.blank) ? '_blank' : undefined
-      return (
-        <a 
-          href={value?.href || '#'} 
-          target={target} 
-          rel={target === '_blank' ? 'noopener noreferrer' : undefined}
-          className="text-blue-600 hover:underline"
-        >
-          {children}
-        </a>
-      )
+// Simuler la récupération des articles
+const getPost = async (slug: string): Promise<BlogPost | null> => {
+  // TODO: Remplacer par un appel à Sanity
+  const posts: Record<string, BlogPost> = {
+    'tendances-motion-design-2025': {
+      slug: 'tendances-motion-design-2025',
+      title: 'Les tendances du motion design en 2025',
+      excerpt: 'Découvrez les nouvelles tendances qui façonnent l\'industrie du motion design cette année.',
+      content: `
+## Introduction
+
+Le motion design évolue constamment, porté par les avancées technologiques et les nouvelles attentes des audiences. En 2025, plusieurs tendances majeures se dessinent.
+
+## 1. L'IA générative au service de la créativité
+
+L'intelligence artificielle n'est plus seulement un outil d'automatisation, elle devient un véritable partenaire créatif. Les outils comme Runway, Midjourney et les nouveaux plugins After Effects permettent de générer des éléments visuels, d'accélérer le compositing et même de créer des animations complètes.
+
+## 2. Le retour du brutalisme numérique
+
+Après des années de design lisse et épuré, on observe un retour vers des esthétiques plus brutes, avec des typographies imposantes, des contrastes forts et des animations saccadées volontaires.
+
+## 3. L'animation 3D accessible à tous
+
+Grâce à des outils comme Spline et des plugins comme Element 3D, la 3D n'est plus réservée aux spécialistes. De plus en plus de motion designers intègrent des éléments 3D dans leurs créations.
+
+## 4. Les micro-interactions sophistiquées
+
+L'attention aux détails est plus importante que jamais. Les micro-interactions sur les interfaces utilisateur deviennent de véritables moments de design, avec des animations fluides et significatives.
+
+## Conclusion
+
+2025 s'annonce comme une année passionnante pour le motion design. L'important est de rester curieux et d'expérimenter avec ces nouvelles possibilités tout en gardant le sens du storytelling au cœur de nos créations.
+      `,
+      coverImage: '/photos/blog/motion-trends.jpg',
+      publishedAt: '2025-01-15',
+      readingTime: 5,
+      category: 'Tendances',
+      tags: ['Motion Design', '2025', 'Tendances', 'IA', '3D'],
+      author: {
+        name: 'Florent Lefèvre',
+        image: '/photos/team/florent.jpg',
+        bio: 'Fondateur de Gaïa Motion Design, passionné par la création vidéo et le motion design.',
+      },
     },
-  },
-  types: {
-    image: ({value}: any) => {
-      if (!value?.asset?._ref) return null;
-      
-      return (
-        <figure className="my-8">
-          <div className="relative w-full h-64 md:h-96">
-            <Image 
-              src={urlFor(value).width(800).url()}
-              alt={value.alt || ''}
-              fill
-              className="object-contain"
-            />
-          </div>
-          {value.caption && (
-            <figcaption className="text-center text-gray-500 mt-2">
-              {value.caption}
-            </figcaption>
-          )}
-        </figure>
-      );
-    },
-  },
+  };
+
+  return posts[slug] || null;
 };
 
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
-  try {
-    // Récupération de l'article
-    const post = await clientFetch(query, { slug: params.slug });
-    
-    if (!post) {
-      return (
-        <div className="container mx-auto px-4 py-16">
-          <h1 className="text-4xl font-bold mb-8">Article non trouvé</h1>
-          <p>L'article avec le slug "{params.slug}" n'existe pas.</p>
-          <Link href="/blog" className="inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-            Retour au blog
-          </Link>
-        </div>
-      );
-    }
-    
-    return (
-      <>
+// Générer les métadonnées
+export async function generateMetadata({ 
+  params 
+}: { 
+  params: { slug: string } 
+}): Promise<Metadata> {
+  const post = await getPost(params.slug);
+
+  if (!post) {
+    return {
+      title: 'Article non trouvé',
+    };
+  }
+
+  return {
+    title: post.title,
+    description: post.excerpt,
+    keywords: post.tags,
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      type: 'article',
+      publishedTime: post.publishedAt,
+      authors: [post.author.name],
+      images: post.coverImage ? [post.coverImage] : undefined,
+    },
+  };
+}
+
+// Formater la date
+const formatDate = (dateString: string): string => {
+  return new Date(dateString).toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+};
+
+export default async function BlogPostPage({ 
+  params 
+}: { 
+  params: { slug: string } 
+}) {
+  const post = await getPost(params.slug);
+
+  if (!post) {
+    notFound();
+  }
+
+  const shareUrl = `https://gaia.movie/blog/${post.slug}`;
+
+  return (
+    <>
+      <BackgroundPattern />
+      
+      <div className="relative z-20 min-h-screen">
         <Header />
-        <div className="pt-24">
-          <article className="container mx-auto px-4 py-8 max-w-4xl">
-            {/* Lien de retour au blog */}
-            <div className="mb-6">
-              <Link href="/blog" className="inline-flex items-center text-blue-600 hover:text-blue-800">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-                Retour à tous les articles
+        
+        <main className="pt-24">
+          <article className="py-16">
+            <div className="mx-auto max-w-3xl px-6 lg:px-8">
+              {/* Retour */}
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-green-600 transition-colors mb-8"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Retour au blog
               </Link>
-            </div>
-            
-            <header className="mb-12">
-              <h1 className="text-4xl md:text-5xl font-bold mb-6">{post.title}</h1>
-              
-              <div className="flex flex-wrap items-center gap-4 text-gray-600 mb-8">
-                {post.publishedAt && (
-                  <time dateTime={post.publishedAt} className="flex items-center">
-                    <span className="mr-2">📅</span>
+
+              {/* En-tête */}
+              <header className="mb-10">
+                {/* Catégorie */}
+                <div className="mb-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-700">
+                    {post.category}
+                  </span>
+                </div>
+
+                {/* Titre */}
+                <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+                  {post.title}
+                </h1>
+
+                {/* Métadonnées */}
+                <div className="mt-6 flex flex-wrap items-center gap-6 text-sm text-gray-500">
+                  <span className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4" />
                     {formatDate(post.publishedAt)}
-                  </time>
-                )}
-                
-                {post.author && (
-                  <div className="flex items-center">
-                    {post.author.image && (
-                      <div className="relative w-8 h-8 rounded-full overflow-hidden mr-2">
-                        <Image 
-                          src={urlFor(post.author.image).width(80).height(80).url()}
-                          alt={post.author.name}
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <Clock className="h-4 w-4" />
+                    {post.readingTime} min de lecture
+                  </span>
+                </div>
+
+                {/* Auteur */}
+                <div className="mt-8 flex items-center gap-4 border-t border-gray-200 pt-6">
+                  {post.author.image && (
+                    <Image
+                      src={post.author.image}
+                      alt={post.author.name}
+                      width={48}
+                      height={48}
+                      className="rounded-full"
+                    />
+                  )}
+                  <div>
+                    <p className="font-medium text-gray-900">{post.author.name}</p>
+                    {post.author.bio && (
+                      <p className="text-sm text-gray-500">{post.author.bio}</p>
                     )}
-                    <span>Par {post.author.name}</span>
                   </div>
-                )}
-                
-                {post.categories?.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {post.categories.map(category => (
-                      <span 
-                        key={category} 
-                        className="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm"
-                      >
-                        {category}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-              
-              {post.mainImage && (
-                <div className="relative aspect-video w-full rounded-xl overflow-hidden mb-10">
-                  <Image 
-                    src={urlFor(post.mainImage).width(1200).height(675).url()}
-                    alt={post.mainImage.alt || post.title}
+                </div>
+              </header>
+
+              {/* Image de couverture */}
+              {post.coverImage && (
+                <div className="relative aspect-video mb-10 rounded-2xl overflow-hidden">
+                  <Image
+                    src={post.coverImage}
+                    alt={post.title}
                     fill
-                    priority
                     className="object-cover"
+                    priority
                   />
                 </div>
               )}
-            </header>
-            
-            <main className="prose max-w-none">
-              {post.body ? (
-                <PortableText 
-                  value={post.body} 
-                  components={portableTextComponents} 
-                />
-              ) : (
-                <p>Cet article n'a pas encore de contenu.</p>
-              )}
-            </main>
-            
-            <footer className="mt-16 pt-8 border-t border-gray-200">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
-                <div>
-                  {post.author && (
-                    <p className="text-gray-600 mb-2 sm:mb-0">
-                      <span className="font-semibold">Par:</span> {post.author.name}
-                    </p>
-                  )}
-                </div>
-                
-                <div className="mt-2 sm:mt-0">
-                  <p className="text-gray-600">
-                    <span className="font-semibold">Publié le:</span> {post.publishedAt ? formatDate(post.publishedAt) : 'Non publié'}
-                  </p>
+
+              {/* Contenu */}
+              <div 
+                className="prose prose-lg prose-green max-w-none"
+                dangerouslySetInnerHTML={{ __html: post.content.replace(/\n/g, '<br />') }}
+              />
+
+              {/* Tags */}
+              <div className="mt-10 pt-6 border-t border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-3">Tags</h3>
+                <div className="flex flex-wrap gap-2">
+                  {post.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
                 </div>
               </div>
-              
-              {/* Lien de retour en bas de page */}
-              <div className="mt-8">
-                <Link href="/blog" className="inline-flex items-center text-blue-600 hover:text-blue-800">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                  </svg>
-                  Retour au blog
-                </Link>
+
+              {/* Partage */}
+              <div className="mt-8 pt-6 border-t border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                  <Share2 className="h-4 w-4" />
+                  Partager cet article
+                </h3>
+                <div className="flex gap-3">
+                  <a
+                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(post.title)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-500 transition-colors"
+                    aria-label="Partager sur Twitter"
+                  >
+                    <Twitter className="h-5 w-5" />
+                  </a>
+                  <a
+                    href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(post.title)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-700 transition-colors"
+                    aria-label="Partager sur LinkedIn"
+                  >
+                    <Linkedin className="h-5 w-5" />
+                  </a>
+                  <a
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-600 transition-colors"
+                    aria-label="Partager sur Facebook"
+                  >
+                    <Facebook className="h-5 w-5" />
+                  </a>
+                </div>
               </div>
-            </footer>
+            </div>
           </article>
-        </div>
+
+          {/* CTA */}
+          <section className="py-16 bg-gray-50">
+            <div className="mx-auto max-w-3xl px-6 lg:px-8 text-center">
+              <h2 className="text-2xl font-bold text-gray-900">
+                Vous avez un projet vidéo ?
+              </h2>
+              <p className="mt-4 text-gray-600">
+                Contactez-moi pour discuter de votre projet et obtenir un devis personnalisé.
+              </p>
+              <Link
+                href="/contact"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-green-500 transition-colors"
+              >
+                Me contacter
+              </Link>
+            </div>
+          </section>
+        </main>
+        
         <Footer />
-      </>
-    );
-  } catch (error) {
-    console.error("Erreur lors du rendu de l'article:", error);
-    return (
-      <div className="container mx-auto px-4 py-16">
-        <h1 className="text-4xl font-bold mb-8">Erreur</h1>
-        <p>Une erreur s'est produite lors du chargement de l'article.</p>
-        <pre className="bg-gray-100 p-4 mt-4 rounded overflow-auto">
-          {error instanceof Error ? error.message : JSON.stringify(error)}
-        </pre>
-        <Link href="/blog" className="inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-          Retour au blog
-        </Link>
       </div>
-    );
-  }
+    </>
+  );
 }
