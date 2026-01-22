@@ -40,7 +40,11 @@ const nextConfig = {
       protocol: 'https',
       hostname: 'upload.wikimedia.org',
       pathname: '**',
-    }
+    },
+      {
+        protocol: 'https',
+        hostname: 'placehold.co', // Ajout pour les placeholders
+      },
     ],
   },
   async headers() {
