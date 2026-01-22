@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🔧 GM Post Prod - Corrections
 
 ## Fichiers corrigés
@@ -70,3 +71,6 @@ npm run dev
 
 - Ne pas modifier les credentials EmailJS dans `.env.local` sauf si vous créez votre propre compte EmailJS
 - Le fichier `.env.local` ne doit **jamais** être commité sur Git (déjà dans `.gitignore`)
+=======
+
+>>>>>>> db53833b9a8fa17a367ef76a25c0c54f81673955
