@@ -1,10 +1,8 @@
-/**
- * Chemin: src/app/admin/categories/page.tsx
- */
-
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import DataGrid, { Column } from '@/components/admin/DataGrid';
 import CategoryForm from '@/components/admin/CategoryForm';
 
@@ -134,27 +132,46 @@ export default function CategoriesPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <DataGrid
-        key={refreshKey}
-        title="Catégories"
-        columns={columns}
-        fetchUrl="/api/categories"
-        onAdd={handleAdd}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        filters={[
-          {
-            key: 'isActive',
-            label: 'Statut',
-            options: [
-              { value: 'true', label: 'Actives' },
-              { value: 'false', label: 'Inactives' },
-            ],
-          },
-        ]}
-        searchPlaceholder="Rechercher une catégorie..."
-      />
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/admin"
+              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Catégories</h1>
+              <p className="text-sm text-gray-500">Gérez les catégories de vidéos</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <DataGrid
+          key={refreshKey}
+          title="Catégories"
+          columns={columns}
+          fetchUrl="/api/categories"
+          onAdd={handleAdd}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+          filters={[
+            {
+              key: 'isActive',
+              label: 'Statut',
+              options: [
+                { value: 'true', label: 'Actives' },
+                { value: 'false', label: 'Inactives' },
+              ],
+            },
+          ]}
+          searchPlaceholder="Rechercher une catégorie..."
+        />
+      </main>
 
       {showForm && (
         <CategoryForm

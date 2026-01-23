@@ -1,7 +1,3 @@
-/**
- * Chemin: src/models/Category.ts
- */
-
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface ICategory extends Document {
@@ -29,7 +25,6 @@ const CategorySchema = new Schema<ICategory>(
     },
     slug: {
       type: String,
-      required: true,
       unique: true,
       lowercase: true,
       trim: true,
@@ -40,7 +35,7 @@ const CategorySchema = new Schema<ICategory>(
     },
     color: {
       type: String,
-      default: '#10b981', // Vert par défaut
+      default: '#10b981',
     },
     icon: {
       type: String,
@@ -60,14 +55,12 @@ const CategorySchema = new Schema<ICategory>(
   }
 );
 
-// Index pour améliorer les performances
 CategorySchema.index({ slug: 1 });
 CategorySchema.index({ isActive: 1 });
 CategorySchema.index({ order: 1 });
 
-// Générer automatiquement le slug à partir du nom
-CategorySchema.pre('save', function (next) {
-  if (this.isModified('name')) {
+CategorySchema.pre('validate', function (next) {
+  if (this.isModified('name') && this.name) {
     this.slug = this.name
       .toLowerCase()
       .normalize('NFD')

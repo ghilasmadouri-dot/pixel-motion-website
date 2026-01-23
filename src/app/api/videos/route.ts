@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth/next';
 import { z } from 'zod';
 import dbConnect from '@/lib/mongodb';
 import VideoModel, { IVideo } from '@/models/Video';
+import CategoryModel from '@/models/Category'; // AJOUT
 import { authOptions } from '@/lib/auth';
 
 // Schéma de validation pour la création de vidéo
@@ -75,7 +76,7 @@ function successResponse<T>(
 
 /**
  * GET - Récupérer toutes les vidéos
- * Les utilisateurs non authentifiés ne voient que les vidéos actives
+ * Les utilisateurs non authentifiés ne voient que les vidéos actives avec catégories actives
  */
 export async function GET(
   request: NextRequest
@@ -90,9 +91,21 @@ export async function GET(
     
     const { searchParams } = new URL(request.url);
     
-    // Les utilisateurs non connectés ne voient que les vidéos actives
+    // NOUVEAU : Pour les utilisateurs non connectés, filtrer par catégories actives
     if (!session) {
       query.active = true;
+      
+      // Récupérer les catégories actives
+      const activeCategories = await CategoryModel.find({ isActive: true }).select('name').lean();
+      const activeCategoryNames = activeCategories.map(cat => cat.name);
+      
+      // Filtrer les vidéos pour n'inclure que celles des catégories actives
+      if (activeCategoryNames.length > 0) {
+        query.category = { $in: activeCategoryNames };
+      } else {
+        // Si aucune catégorie active, ne retourner aucune vidéo
+        query.category = { $in: [] };
+      }
     } else {
       // Pour les admins, filtrer par statut actif si spécifié
       const active = searchParams.get('active');
