@@ -1,5 +1,5 @@
 import { withNextVideo } from 'next-video/process';
-const { createProxyMiddleware } = require('http-proxy-middleware');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -7,6 +7,7 @@ const nextConfig = {
   env: {
     MONGODB_URI: process.env.MONGODB_URI,
   },
+  
   images: {
     remotePatterns: [
       {
@@ -37,12 +38,17 @@ const nextConfig = {
         pathname: '**',
       },
       {
-      protocol: 'https',
-      hostname: 'upload.wikimedia.org',
-      pathname: '**',
-    }
+        protocol: 'https',
+        hostname: 'upload.wikimedia.org',
+        pathname: '**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'placehold.co', // Ajout pour les placeholders
+      },
     ],
   },
+  
   async headers() {
     return [
       {
@@ -56,9 +62,7 @@ const nextConfig = {
       },
     ];
   },
-  serverRuntimeConfig: {
-    port: 3000,
-  },
+  
   async rewrites() {
     return [
       {
@@ -67,11 +71,14 @@ const nextConfig = {
       },
     ];
   },
+  
   eslint: {
     ignoreDuringBuilds: true,
   },
+  
   typescript: {
     ignoreBuildErrors: true,
   },
 };
+
 export default withNextVideo(nextConfig);
