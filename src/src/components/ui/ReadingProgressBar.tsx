@@ -1,38 +1,69 @@
-// components/layout/ReadingProgressBar.tsx
 'use client'
-import { useState, useEffect } from 'react';
 
-export const ReadingProgressBar = (): JSX.Element => {
-  const [progress, setProgress] = useState<number>(0);
+import { useState, useEffect, useCallback } from 'react';
+import { motion, useScroll, useSpring } from 'framer-motion';
+
+interface ReadingProgressBarProps {
+  color?: string;
+  height?: number;
+  showPercentage?: boolean;
+}
+
+export function ReadingProgressBar({
+  color = '#16a34a', // green-600
+  height = 4,
+  showPercentage = false,
+}: ReadingProgressBarProps) {
+  const [isVisible, setIsVisible] = useState(false);
+  const { scrollYProgress } = useScroll();
   
-  useEffect(() => {
-    const updateProgress = (): void => {
-      const currentProgress = window.scrollY;
-      const scrollHeight = document.body.scrollHeight - window.innerHeight;
-      
-      if (scrollHeight) {
-        setProgress(Number((currentProgress / scrollHeight).toFixed(2)) * 100);
-      }
-    };
-    
-    window.addEventListener('scroll', updateProgress);
-    window.addEventListener('resize', updateProgress);
-    
-    return () => {
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
-    };
+  // Animation fluide du progress
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  // Afficher la barre seulement après un certain scroll
+  const handleScroll = useCallback(() => {
+    const scrollTop = window.scrollY;
+    setIsVisible(scrollTop > 100);
   }, []);
 
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [handleScroll]);
+
+  if (!isVisible) return null;
+
   return (
-    <div 
-      className="fixed left-0 w-full h-1 bg-transparent z-50" 
-      style={{ top: 'var(--header-height, 80px)' }}
-    >
-      <div 
-        className="h-full bg-gradient-to-r from-blue-500 to-purple-600 transition-all duration-300 ease-out"
-        style={{ width: `${progress}%` }}
+    <>
+      {/* Barre de progression */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 z-[100] origin-left"
+        style={{
+          scaleX,
+          height,
+          backgroundColor: color,
+        }}
       />
-    </div>
+      
+      {/* Pourcentage optionnel */}
+      {showPercentage && (
+        <motion.div
+          className="fixed top-4 right-4 z-[100] bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 text-sm font-medium shadow-lg"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : -20 }}
+          style={{ color }}
+        >
+          <motion.span>
+            {/* Le pourcentage est calculé via scrollYProgress */}
+          </motion.span>
+        </motion.div>
+      )}
+    </>
   );
-};
+}
+
+export default ReadingProgressBar;

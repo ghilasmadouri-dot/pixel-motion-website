@@ -5,7 +5,9 @@ import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import BackgroundPattern from '@/components/ui/BackgroundPattern';
-import { Calendar, Clock, ArrowRight } from 'lucide-react';
+import { Calendar, Clock, ArrowRight, FileText } from 'lucide-react';
+import dbConnect from '@/lib/mongodb';
+import ArticleModel from '@/models/Article';
 
 export const metadata: Metadata = {
   title: 'Blog',
@@ -19,105 +21,72 @@ export const metadata: Metadata = {
   ],
 };
 
-// Types
-interface BlogPost {
-  slug: string;
-  title: string;
-  excerpt: string;
-  coverImage?: string;
-  publishedAt: string;
-  readingTime: number;
-  category: string;
-  author: {
-    name: string;
-    image?: string;
+// Revalidate toutes les 60 secondes
+export const revalidate = 60;
+
+// Labels des catégories
+const CATEGORY_LABELS: Record<string, string> = {
+  actualites: 'Actualités',
+  tutoriels: 'Tutoriels',
+  coulisses: 'Coulisses',
+  tendances: 'Tendances',
+  techniques: 'Techniques',
+  conseils: 'Conseils',
+  autre: 'Autre',
+};
+
+// Récupérer les articles depuis MongoDB
+async function getArticles(category?: string) {
+  await dbConnect();
+
+  const query: Record<string, unknown> = {
+    active: true,
+    status: 'published',
   };
+
+  if (category && category !== 'all') {
+    query.category = category;
+  }
+
+  const articles = await ArticleModel.find(query)
+    .sort({ publishedAt: -1 })
+    .limit(20)
+    .lean();
+
+  // Sérialiser pour Next.js
+  return articles.map((article) => ({
+    _id: article._id.toString(),
+    slug: article.slug,
+    title: article.title,
+    excerpt: article.excerpt || '',
+    coverImage: article.coverImage || '',
+    publishedAt: article.publishedAt?.toISOString() || article.createdAt.toISOString(),
+    readingTime: article.readingTime || 1,
+    category: article.category,
+    author: {
+      name: article.author?.name || 'Admin',
+      image: article.author?.image || '',
+    },
+    tags: article.tags || [],
+  }));
 }
 
-// Articles de démonstration
-const posts: BlogPost[] = [
-  {
-    slug: 'tendances-motion-design-2025',
-    title: 'Les tendances du motion design en 2025',
-    excerpt: 'Découvrez les nouvelles tendances qui façonnent l\'industrie du motion design cette année. De l\'animation 3D aux micro-interactions, en passant par l\'IA générative.',
-    coverImage: '/photos/blog/motion-trends.jpg',
-    publishedAt: '2025-01-15',
-    readingTime: 5,
-    category: 'Tendances',
-    author: {
-      name: 'Florent Lefèvre',
-      image: '/photos/team/florent.jpg',
-    },
-  },
-  {
-    slug: 'optimiser-workflow-premiere-pro',
-    title: 'Optimiser son workflow dans Premiere Pro',
-    excerpt: 'Conseils et astuces pour gagner du temps et améliorer votre efficacité dans Adobe Premiere Pro. Raccourcis, proxies, et organisation de projet.',
-    coverImage: '/photos/blog/premiere-workflow.jpg',
-    publishedAt: '2025-01-10',
-    readingTime: 8,
-    category: 'Tutoriels',
-    author: {
-      name: 'Florent Lefèvre',
-      image: '/photos/team/florent.jpg',
-    },
-  },
-  {
-    slug: 'colorimetrie-video-guide',
-    title: 'Guide complet de la colorimétrie vidéo',
-    excerpt: 'Maîtrisez l\'art de l\'étalonnage couleur pour donner vie à vos créations vidéo. LUTs, scopes, et techniques professionnelles.',
-    coverImage: '/photos/blog/color-grading.jpg',
-    publishedAt: '2025-01-05',
-    readingTime: 12,
-    category: 'Techniques',
-    author: {
-      name: 'Florent Lefèvre',
-      image: '/photos/team/florent.jpg',
-    },
-  },
-  {
-    slug: 'after-effects-expressions-bases',
-    title: 'Les bases des expressions After Effects',
-    excerpt: 'Apprenez à utiliser les expressions pour automatiser vos animations et créer des effets dynamiques dans After Effects.',
-    coverImage: '/photos/blog/ae-expressions.jpg',
-    publishedAt: '2024-12-28',
-    readingTime: 10,
-    category: 'Tutoriels',
-    author: {
-      name: 'Florent Lefèvre',
-      image: '/photos/team/florent.jpg',
-    },
-  },
-  {
-    slug: 'choisir-format-video-export',
-    title: 'Bien choisir son format d\'export vidéo',
-    excerpt: 'H.264, ProRes, DNxHD... Quel format choisir pour vos exports ? Guide complet des codecs et conteneurs vidéo.',
-    coverImage: '/photos/blog/video-formats.jpg',
-    publishedAt: '2024-12-20',
-    readingTime: 7,
-    category: 'Techniques',
-    author: {
-      name: 'Florent Lefèvre',
-      image: '/photos/team/florent.jpg',
-    },
-  },
-  {
-    slug: 'creer-showreel-efficace',
-    title: 'Comment créer un showreel efficace',
-    excerpt: 'Les secrets d\'un showreel qui capte l\'attention. Structure, durée, musique et sélection des meilleurs travaux.',
-    coverImage: '/photos/blog/showreel.jpg',
-    publishedAt: '2024-12-15',
-    readingTime: 6,
-    category: 'Conseils',
-    author: {
-      name: 'Florent Lefèvre',
-      image: '/photos/team/florent.jpg',
-    },
-  },
-];
+// Récupérer les catégories avec le nombre d'articles
+async function getCategories() {
+  await dbConnect();
 
-// Catégories
-const categories = ['Tous', 'Tendances', 'Tutoriels', 'Techniques', 'Conseils'];
+  const categories = await ArticleModel.aggregate([
+    { $match: { active: true, status: 'published' } },
+    { $group: { _id: '$category', count: { $sum: 1 } } },
+    { $sort: { count: -1 } },
+  ]);
+
+  return categories.map((cat) => ({
+    value: cat._id,
+    label: CATEGORY_LABELS[cat._id] || cat._id,
+    count: cat.count,
+  }));
+}
 
 // Formater la date
 const formatDate = (dateString: string): string => {
@@ -128,7 +97,25 @@ const formatDate = (dateString: string): string => {
   });
 };
 
-export default function BlogPage() {
+interface PageProps {
+  searchParams: Promise<{ category?: string }>;
+}
+
+export default async function BlogPage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const selectedCategory = params.category || 'all';
+  
+  const [articles, categories] = await Promise.all([
+    getArticles(selectedCategory !== 'all' ? selectedCategory : undefined),
+    getCategories(),
+  ]);
+
+  // Construire la liste des filtres
+  const allCategories = [
+    { value: 'all', label: 'Tous', count: articles.length },
+    ...categories,
+  ];
+
   return (
     <>
       <BackgroundPattern />
@@ -151,110 +138,139 @@ export default function BlogPage() {
               </div>
 
               {/* Filtres par catégorie */}
-              <div className="mt-10 flex flex-wrap justify-center gap-3">
-                {categories.map((category) => (
-                  <button
-                    key={category}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                      category === 'Tous'
-                        ? 'bg-green-600 text-white'
-                        : 'bg-white text-gray-700 hover:bg-green-50 ring-1 ring-gray-200'
-                    }`}
-                  >
-                    {category}
-                  </button>
-                ))}
-              </div>
+              {categories.length > 0 && (
+                <div className="mt-10 flex flex-wrap justify-center gap-3">
+                  {allCategories.map((cat) => (
+                    <Link
+                      key={cat.value}
+                      href={cat.value === 'all' ? '/blog' : `/blog?category=${cat.value}`}
+                      className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                        selectedCategory === cat.value
+                          ? 'bg-green-600 text-white'
+                          : 'bg-white text-gray-700 hover:bg-green-50 ring-1 ring-gray-200'
+                      }`}
+                    >
+                      {cat.label}
+                      {cat.count > 0 && (
+                        <span className="ml-1.5 text-xs opacity-70">({cat.count})</span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 
           {/* Grille d'articles */}
           <section className="py-8 pb-24">
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                {posts.map((post) => (
-                  <article
-                    key={post.slug}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-lg hover:shadow-xl transition-shadow duration-300"
-                  >
-                    {/* Image */}
-                    <div className="relative aspect-[16/9] overflow-hidden">
-                      {post.coverImage ? (
-                        <Image
-                          src={post.coverImage}
-                          alt={post.title}
-                          fill
-                          className="object-cover transition-transform duration-300 group-hover:scale-105"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-green-600" />
-                      )}
-                      
-                      {/* Badge catégorie */}
-                      <div className="absolute top-4 left-4">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/90 text-green-700 backdrop-blur-sm">
-                          {post.category}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Contenu */}
-                    <div className="flex flex-1 flex-col justify-between p-6">
-                      <div className="flex-1">
-                        {/* Métadonnées */}
-                        <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            {formatDate(post.publishedAt)}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="h-4 w-4" />
-                            {post.readingTime} min
+              {articles.length === 0 ? (
+                <div className="text-center py-16">
+                  <FileText className="mx-auto h-12 w-12 text-gray-400" />
+                  <h3 className="mt-4 text-lg font-medium text-gray-900">Aucun article</h3>
+                  <p className="mt-2 text-gray-500">
+                    {selectedCategory !== 'all'
+                      ? 'Aucun article dans cette catégorie pour le moment.'
+                      : 'Aucun article publié pour le moment.'}
+                  </p>
+                  {selectedCategory !== 'all' && (
+                    <Link
+                      href="/blog"
+                      className="mt-4 inline-flex items-center gap-2 text-green-600 hover:text-green-700"
+                    >
+                      <ArrowRight className="h-4 w-4 rotate-180" />
+                      Voir tous les articles
+                    </Link>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                  {articles.map((post) => (
+                    <article
+                      key={post._id}
+                      className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-lg hover:shadow-xl transition-shadow duration-300"
+                    >
+                      {/* Image */}
+                      <div className="relative aspect-[16/9] overflow-hidden">
+                        {post.coverImage ? (
+                          <Image
+                            src={post.coverImage}
+                            alt={post.title}
+                            fill
+                            className="object-cover transition-transform duration-300 group-hover:scale-105"
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
+                            <FileText className="h-12 w-12 text-white/50" />
+                          </div>
+                        )}
+                        
+                        {/* Badge catégorie */}
+                        <div className="absolute top-4 left-4">
+                          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/90 text-green-700 backdrop-blur-sm">
+                            {CATEGORY_LABELS[post.category] || post.category}
                           </span>
                         </div>
-
-                        {/* Titre */}
-                        <h2 className="text-xl font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
-                          <Link href={`/blog/${post.slug}`}>
-                            <span className="absolute inset-0" />
-                            {post.title}
-                          </Link>
-                        </h2>
-
-                        {/* Extrait */}
-                        <p className="mt-3 text-gray-600 line-clamp-3">
-                          {post.excerpt}
-                        </p>
                       </div>
 
-                      {/* Auteur */}
-                      <div className="mt-6 flex items-center gap-3">
-                        {post.author.image && (
-                          <Image
-                            src={post.author.image}
-                            alt={post.author.name}
-                            width={36}
-                            height={36}
-                            className="rounded-full"
-                          />
-                        )}
-                        <span className="text-sm font-medium text-gray-900">
-                          {post.author.name}
-                        </span>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
+                      {/* Contenu */}
+                      <div className="flex flex-1 flex-col justify-between p-6">
+                        <div className="flex-1">
+                          {/* Métadonnées */}
+                          <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
+                            <span className="flex items-center gap-1">
+                              <Calendar className="h-4 w-4" />
+                              {formatDate(post.publishedAt)}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-4 w-4" />
+                              {post.readingTime} min
+                            </span>
+                          </div>
 
-              {/* Pagination ou Load More */}
-              <div className="mt-12 text-center">
-                <button className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors">
-                  Charger plus d'articles
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
+                          {/* Titre */}
+                          <h2 className="text-xl font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
+                            <Link href={`/blog/${post.slug}`}>
+                              <span className="absolute inset-0" />
+                              {post.title}
+                            </Link>
+                          </h2>
+
+                          {/* Extrait */}
+                          {post.excerpt && (
+                            <p className="mt-3 text-gray-600 line-clamp-3">
+                              {post.excerpt}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Auteur */}
+                        <div className="mt-6 flex items-center gap-3">
+                          {post.author.image ? (
+                            <Image
+                              src={post.author.image}
+                              alt={post.author.name}
+                              width={36}
+                              height={36}
+                              className="rounded-full"
+                            />
+                          ) : (
+                            <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center">
+                              <span className="text-green-700 text-sm font-medium">
+                                {post.author.name.charAt(0).toUpperCase()}
+                              </span>
+                            </div>
+                          )}
+                          <span className="text-sm font-medium text-gray-900">
+                            {post.author.name}
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 
@@ -278,7 +294,7 @@ export default function BlogPage() {
                     type="submit"
                     className="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-green-600 shadow-sm hover:bg-green-50 transition-colors"
                   >
-                    S'abonner
+                    S&apos;abonner
                   </button>
                 </form>
                 <p className="mt-4 text-xs text-green-200">

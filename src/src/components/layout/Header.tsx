@@ -3,47 +3,40 @@
 import { useState } from 'react'
 import { Dialog, DialogPanel } from '@headlessui/react'
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
-import Image from 'next/image'
 import Link from 'next/link'
 
 // Navigation items
 const navigation = [
   { name: 'Accueil', href: '/' },
-  // { name: 'Services & Tarifs', href: '/services&price' },
-  // { name: 'Tarifs', href: '/price' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'C.V.', href: '/cv' },
   { name: 'Blog', href: '/blog' },
-  { name: 'Contactez-moi', href: '/contact' },
+  { name: 'Contact', href: '/contact' },
 ]
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <div className="bg-white w-full overflow-hidden">
-      <header className="fixed inset-x-0 top-0 mb-5 z-50 bg-white">
+    <div className="w-full overflow-hidden">
+      <header className="fixed inset-x-0 top-0 mb-5 z-50 bg-white/80 backdrop-blur-md shadow-sm">
         <nav aria-label="Global" className="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8">
-          {/* Logo - Centré sur mobile, aligné à gauche sur desktop */}
+          {/* Titre du site */}
           <div className="flex flex-1 justify-center lg:justify-start">
             <Link href="/" className="-m-1.5 p-1.5">
-              <span className="sr-only">GM Post Prod</span>
-              <Image
-                alt="Logo GM Post Prod"
-                src="/logos/logo.gif"
-                width={80}
-                height={80}
-                className="h-8 w-auto sm:h-10 md:h-12 lg:h-14"
-                priority
-                unoptimized
-              />
+              <span className="text-xl sm:text-2xl font-bold text-green-700">
+                GM Post Prod
+              </span>
+              <span className="hidden sm:inline text-sm text-gray-500 ml-2">
+                | Ghilas Madouri
+              </span>
             </Link>
           </div>
           
           {/* Menu desktop */}
           <div className="hidden lg:flex lg:gap-x-12">
             {navigation.map((item) => (
-              <Link key={item.name} href={item.href} className="text-sm/6 font-semibold text-gray-900">
+              <Link key={item.name} href={item.href} className="text-sm/6 font-semibold text-gray-900 hover:text-green-600 transition-colors">
                 {item.name}
               </Link>
             ))}
@@ -51,7 +44,7 @@ export default function Header() {
           
           {/* Connexion (desktop uniquement) */}
           <div className="hidden lg:flex lg:flex-1 lg:justify-end">
-            <Link href="/login" className="text-sm/6 font-semibold text-gray-900">
+            <Link href="/login" className="text-sm/6 font-semibold text-gray-900 hover:text-green-600 transition-colors">
               Connexion <span aria-hidden="true">&rarr;</span>
             </Link>
           </div>
@@ -72,18 +65,11 @@ export default function Header() {
         
         {/* Menu mobile */}
         <Dialog open={mobileMenuOpen} onClose={setMobileMenuOpen} className="lg:hidden">
-          <div className="fixed inset-0 z-50" />
-          <DialogPanel className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
+          <div className="fixed inset-0 z-50 bg-black/20 backdrop-blur-sm" />
+          <DialogPanel className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white/95 backdrop-blur-md px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
             <div className="flex items-center justify-between">
               <Link href="/" className="-m-1.5 p-1.5" onClick={() => setMobileMenuOpen(false)}>
-                <span className="sr-only">GM Post Prod</span>
-                <Image
-                  alt="Logo GM Post Prod"
-                  src="/logos/logo_HD_clean_transparent.png"
-                  width={56}
-                  height={56}
-                  className="h-8 w-auto sm:h-10 md:h-12 lg:h-14"
-                />
+                <span className="text-xl font-bold text-green-700">GM Post Prod</span>
               </Link>
               <button
                 type="button"

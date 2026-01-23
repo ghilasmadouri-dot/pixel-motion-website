@@ -1,12 +1,11 @@
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-
 import type { Metadata } from "next";
 import { Inter } from 'next/font/google'
 import CookieConsentBanner from '../components/ui/CookieConsentBanner';
 import "./globals.css";
-
 import NextAuthSessionProvider from './AuthProvider'
+
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
@@ -32,13 +31,13 @@ export default function RootLayout({
   children: React.ReactNode 
 }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className="bg-gray-50">
       <body className={inter.className}>
         <NextAuthSessionProvider>
-             {children}
-               <CookieConsentBanner />
-             <Analytics />
-             <SpeedInsights />
+          {children}
+          <CookieConsentBanner />
+          <Analytics />
+          <SpeedInsights />
         </NextAuthSessionProvider>
       </body>
     </html>

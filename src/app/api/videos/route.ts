@@ -88,27 +88,50 @@ export async function GET(
     // Construire la requête selon les permissions
     const query: Record<string, unknown> = {};
     
+    const { searchParams } = new URL(request.url);
+    
     // Les utilisateurs non connectés ne voient que les vidéos actives
     if (!session) {
       query.active = true;
+    } else {
+      // Pour les admins, filtrer par statut actif si spécifié
+      const active = searchParams.get('active');
+      if (active && active !== 'all') {
+        query.active = active === 'true';
+      }
     }
     
     // Filtrer par catégorie si spécifié
-    const { searchParams } = new URL(request.url);
     const category = searchParams.get('category');
-    if (category) {
+    if (category && category !== 'all') {
       query.category = category;
+    }
+    
+    // Recherche textuelle
+    const search = searchParams.get('search');
+    if (search && search.trim()) {
+      const searchRegex = new RegExp(search.trim(), 'i');
+      query.$or = [
+        { title: searchRegex },
+        { description: searchRegex },
+        { tags: { $in: [searchRegex] } },
+      ];
     }
     
     // Pagination
     const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = Math.min(parseInt(searchParams.get('limit') || '50', 10), 100);
+    const limit = Math.min(parseInt(searchParams.get('limit') || '20', 10), 100);
     const skip = (page - 1) * limit;
+    
+    // Tri dynamique
+    const sortBy = searchParams.get('sortBy') || 'createdAt';
+    const sortOrder = searchParams.get('sortOrder') === 'asc' ? 1 : -1;
+    const sortOptions: Record<string, 1 | -1> = { [sortBy]: sortOrder };
     
     const [videos, total] = await Promise.all([
       VideoModel
         .find(query)
-        .sort({ createdAt: -1 })
+        .sort(sortOptions)
         .skip(skip)
         .limit(limit)
         .lean(),
@@ -139,6 +162,51 @@ export async function GET(
     
   } catch (error) {
     console.error('Erreur GET videos:', error);
+    return errorResponse(
+      error instanceof Error ? error.message : 'Une erreur est survenue',
+      500
+    );
+  }
+}
+
+/**
+ * DELETE - Supprimer plusieurs vidéos (bulk delete)
+ * Requiert une authentification
+ */
+export async function DELETE(
+  request: NextRequest
+): Promise<NextResponse<ApiResponse>> {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session) {
+      return errorResponse('Non autorisé', 401);
+    }
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponse('Corps de requête invalide', 400);
+    }
+
+    const { ids } = body as { ids?: string[] };
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return errorResponse('IDs requis pour la suppression', 400);
+    }
+
+    await dbConnect();
+
+    const result = await VideoModel.deleteMany({ _id: { $in: ids } });
+
+    return NextResponse.json({
+      success: true,
+      message: `${result.deletedCount} vidéo(s) supprimée(s)`,
+      deletedCount: result.deletedCount,
+    });
+  } catch (error) {
+    console.error('Erreur DELETE videos:', error);
     return errorResponse(
       error instanceof Error ? error.message : 'Une erreur est survenue',
       500

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { signIn, useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -17,15 +17,16 @@ export default function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Rediriger si déjà connecté
-  if (status === 'authenticated') {
-    router.push('/admin');
-    return null;
-  }
-
   // Récupérer l'URL de callback
   const callbackUrl = searchParams.get('callbackUrl') || '/admin';
   const errorParam = searchParams.get('error');
+
+  // Rediriger si déjà connecté - dans un useEffect
+  useEffect(() => {
+    if (status === 'authenticated') {
+      router.push('/admin');
+    }
+  }, [status, router]);
 
   // Gérer la soumission du formulaire
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,6 +55,15 @@ export default function LoginForm() {
       setIsLoading(false);
     }
   };
+
+  // Afficher un loader pendant la vérification de session ou la redirection
+  if (status === 'loading' || status === 'authenticated') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <Loader2 className="h-8 w-8 animate-spin text-green-600" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex">

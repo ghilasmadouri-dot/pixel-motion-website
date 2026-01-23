@@ -6,102 +6,132 @@ import { notFound } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import BackgroundPattern from '@/components/ui/BackgroundPattern';
-import { Calendar, Clock, ArrowLeft, Share2, Twitter, Linkedin, Facebook } from 'lucide-react';
+import { Calendar, Clock, ArrowLeft, Share2, Twitter, Linkedin, Facebook, User } from 'lucide-react';
+import dbConnect from '@/lib/mongodb';
+import ArticleModel from '@/models/Article';
 
-// Types
-interface BlogPost {
-  slug: string;
-  title: string;
-  excerpt: string;
-  content: string;
-  coverImage?: string;
-  publishedAt: string;
-  readingTime: number;
-  category: string;
-  tags: string[];
-  author: {
-    name: string;
-    image?: string;
-    bio?: string;
+// Revalidate toutes les 60 secondes
+export const revalidate = 60;
+
+// Labels des catégories
+const CATEGORY_LABELS: Record<string, string> = {
+  actualites: 'Actualités',
+  tutoriels: 'Tutoriels',
+  coulisses: 'Coulisses',
+  tendances: 'Tendances',
+  techniques: 'Techniques',
+  conseils: 'Conseils',
+  autre: 'Autre',
+};
+
+// Récupérer un article par slug
+async function getArticle(slug: string) {
+  await dbConnect();
+
+  const article = await ArticleModel.findOne({
+    slug,
+    active: true,
+    status: 'published',
+  }).lean();
+
+  if (!article) return null;
+
+  // Incrémenter le compteur de vues (fire and forget)
+  ArticleModel.findByIdAndUpdate(article._id, { $inc: { viewCount: 1 } }).exec();
+
+  return {
+    _id: article._id.toString(),
+    slug: article.slug,
+    title: article.title,
+    excerpt: article.excerpt || '',
+    content: article.content,
+    coverImage: article.coverImage || '',
+    publishedAt: article.publishedAt?.toISOString() || article.createdAt.toISOString(),
+    readingTime: article.readingTime || 1,
+    category: article.category,
+    author: {
+      name: article.author?.name || 'Admin',
+      image: article.author?.image || '',
+    },
+    tags: article.tags || [],
+    metaTitle: article.metaTitle || '',
+    metaDescription: article.metaDescription || '',
   };
 }
 
-// Simuler la récupération des articles
-const getPost = async (slug: string): Promise<BlogPost | null> => {
-  // TODO: Remplacer par un appel à Sanity
-  const posts: Record<string, BlogPost> = {
-    'tendances-motion-design-2025': {
-      slug: 'tendances-motion-design-2025',
-      title: 'Les tendances du motion design en 2025',
-      excerpt: 'Découvrez les nouvelles tendances qui façonnent l\'industrie du motion design cette année.',
-      content: `
-## Introduction
+// Récupérer les articles connexes
+async function getRelatedArticles(slug: string, category: string) {
+  await dbConnect();
 
-Le motion design évolue constamment, porté par les avancées technologiques et les nouvelles attentes des audiences. En 2025, plusieurs tendances majeures se dessinent.
+  const articles = await ArticleModel.find({
+    slug: { $ne: slug },
+    category,
+    active: true,
+    status: 'published',
+  })
+    .sort({ publishedAt: -1 })
+    .limit(3)
+    .lean();
 
-## 1. L'IA générative au service de la créativité
-
-L'intelligence artificielle n'est plus seulement un outil d'automatisation, elle devient un véritable partenaire créatif. Les outils comme Runway, Midjourney et les nouveaux plugins After Effects permettent de générer des éléments visuels, d'accélérer le compositing et même de créer des animations complètes.
-
-## 2. Le retour du brutalisme numérique
-
-Après des années de design lisse et épuré, on observe un retour vers des esthétiques plus brutes, avec des typographies imposantes, des contrastes forts et des animations saccadées volontaires.
-
-## 3. L'animation 3D accessible à tous
-
-Grâce à des outils comme Spline et des plugins comme Element 3D, la 3D n'est plus réservée aux spécialistes. De plus en plus de motion designers intègrent des éléments 3D dans leurs créations.
-
-## 4. Les micro-interactions sophistiquées
-
-L'attention aux détails est plus importante que jamais. Les micro-interactions sur les interfaces utilisateur deviennent de véritables moments de design, avec des animations fluides et significatives.
-
-## Conclusion
-
-2025 s'annonce comme une année passionnante pour le motion design. L'important est de rester curieux et d'expérimenter avec ces nouvelles possibilités tout en gardant le sens du storytelling au cœur de nos créations.
-      `,
-      coverImage: '/photos/blog/motion-trends.jpg',
-      publishedAt: '2025-01-15',
-      readingTime: 5,
-      category: 'Tendances',
-      tags: ['Motion Design', '2025', 'Tendances', 'IA', '3D'],
-      author: {
-        name: 'Florent Lefèvre',
-        image: '/photos/team/florent.jpg',
-        bio: 'Fondateur de Gaïa Motion Design, passionné par la création vidéo et le motion design.',
-      },
-    },
-  };
-
-  return posts[slug] || null;
-};
+  return articles.map((article) => ({
+    _id: article._id.toString(),
+    slug: article.slug,
+    title: article.title,
+    coverImage: article.coverImage || '',
+    readingTime: article.readingTime || 1,
+  }));
+}
 
 // Générer les métadonnées
-export async function generateMetadata({ 
-  params 
-}: { 
-  params: { slug: string } 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const post = await getPost(params.slug);
+  const { slug } = await params;
+  const article = await getArticle(slug);
 
-  if (!post) {
+  if (!article) {
     return {
       title: 'Article non trouvé',
     };
   }
 
   return {
-    title: post.title,
-    description: post.excerpt,
-    keywords: post.tags,
+    title: article.metaTitle || article.title,
+    description: article.metaDescription || article.excerpt,
+    keywords: article.tags,
     openGraph: {
-      title: post.title,
-      description: post.excerpt,
+      title: article.title,
+      description: article.excerpt,
       type: 'article',
-      publishedTime: post.publishedAt,
-      authors: [post.author.name],
-      images: post.coverImage ? [post.coverImage] : undefined,
+      publishedTime: article.publishedAt,
+      authors: [article.author.name],
+      images: article.coverImage ? [article.coverImage] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: article.title,
+      description: article.excerpt,
+      images: article.coverImage ? [article.coverImage] : undefined,
     },
   };
+}
+
+// Générer les pages statiques pour les articles existants
+export async function generateStaticParams() {
+  await dbConnect();
+
+  const articles = await ArticleModel.find({
+    active: true,
+    status: 'published',
+  })
+    .select('slug')
+    .lean();
+
+  return articles.map((article) => ({
+    slug: article.slug,
+  }));
 }
 
 // Formater la date
@@ -113,26 +143,49 @@ const formatDate = (dateString: string): string => {
   });
 };
 
-export default async function BlogPostPage({ 
-  params 
-}: { 
-  params: { slug: string } 
-}) {
-  const post = await getPost(params.slug);
+// Convertir le Markdown basique en HTML
+const parseContent = (content: string): string => {
+  return content
+    // Headers
+    .replace(/^### (.*$)/gim, '<h3 class="text-xl font-bold text-gray-900 mt-8 mb-4">$1</h3>')
+    .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">$1</h2>')
+    .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-bold text-gray-900 mt-10 mb-6">$1</h1>')
+    // Bold et italic
+    .replace(/\*\*\*(.*?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    // Links
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-green-600 hover:text-green-700 underline" target="_blank" rel="noopener noreferrer">$1</a>')
+    // Lists
+    .replace(/^\- (.*$)/gim, '<li class="ml-4">$1</li>')
+    .replace(/(<li.*<\/li>)/s, '<ul class="list-disc list-inside my-4 space-y-2">$1</ul>')
+    // Paragraphs
+    .replace(/\n\n/g, '</p><p class="my-4 text-gray-700 leading-relaxed">')
+    .replace(/\n/g, '<br />');
+};
 
-  if (!post) {
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export default async function BlogPostPage({ params }: PageProps) {
+  const { slug } = await params;
+  const article = await getArticle(slug);
+
+  if (!article) {
     notFound();
   }
 
-  const shareUrl = `https://gaia.movie/blog/${post.slug}`;
+  const relatedArticles = await getRelatedArticles(slug, article.category);
+  const shareUrl = `https://gmpostprod.com/blog/${article.slug}`;
 
   return (
     <>
       <BackgroundPattern />
-      
+
       <div className="relative z-20 min-h-screen">
         <Header />
-        
+
         <main className="pt-24">
           <article className="py-16">
             <div className="mx-auto max-w-3xl px-6 lg:px-8">
@@ -149,54 +202,64 @@ export default async function BlogPostPage({
               <header className="mb-10">
                 {/* Catégorie */}
                 <div className="mb-4">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-700">
-                    {post.category}
-                  </span>
+                  <Link
+                    href={`/blog?category=${article.category}`}
+                    className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-700 hover:bg-green-200 transition-colors"
+                  >
+                    {CATEGORY_LABELS[article.category] || article.category}
+                  </Link>
                 </div>
 
                 {/* Titre */}
                 <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
-                  {post.title}
+                  {article.title}
                 </h1>
+
+                {/* Extrait */}
+                {article.excerpt && (
+                  <p className="mt-6 text-xl text-gray-600">{article.excerpt}</p>
+                )}
 
                 {/* Métadonnées */}
                 <div className="mt-6 flex flex-wrap items-center gap-6 text-sm text-gray-500">
                   <span className="flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
-                    {formatDate(post.publishedAt)}
+                    {formatDate(article.publishedAt)}
                   </span>
                   <span className="flex items-center gap-2">
                     <Clock className="h-4 w-4" />
-                    {post.readingTime} min de lecture
+                    {article.readingTime} min de lecture
                   </span>
                 </div>
 
                 {/* Auteur */}
                 <div className="mt-8 flex items-center gap-4 border-t border-gray-200 pt-6">
-                  {post.author.image && (
+                  {article.author.image ? (
                     <Image
-                      src={post.author.image}
-                      alt={post.author.name}
+                      src={article.author.image}
+                      alt={article.author.name}
                       width={48}
                       height={48}
                       className="rounded-full"
                     />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                      <User className="h-6 w-6 text-green-600" />
+                    </div>
                   )}
                   <div>
-                    <p className="font-medium text-gray-900">{post.author.name}</p>
-                    {post.author.bio && (
-                      <p className="text-sm text-gray-500">{post.author.bio}</p>
-                    )}
+                    <p className="font-medium text-gray-900">{article.author.name}</p>
+                    <p className="text-sm text-gray-500">Auteur</p>
                   </div>
                 </div>
               </header>
 
               {/* Image de couverture */}
-              {post.coverImage && (
+              {article.coverImage && (
                 <div className="relative aspect-video mb-10 rounded-2xl overflow-hidden">
                   <Image
-                    src={post.coverImage}
-                    alt={post.title}
+                    src={article.coverImage}
+                    alt={article.title}
                     fill
                     className="object-cover"
                     priority
@@ -205,25 +268,29 @@ export default async function BlogPostPage({
               )}
 
               {/* Contenu */}
-              <div 
+              <div
                 className="prose prose-lg prose-green max-w-none"
-                dangerouslySetInnerHTML={{ __html: post.content.replace(/\n/g, '<br />') }}
+                dangerouslySetInnerHTML={{
+                  __html: `<p class="my-4 text-gray-700 leading-relaxed">${parseContent(article.content)}</p>`,
+                }}
               />
 
               {/* Tags */}
-              <div className="mt-10 pt-6 border-t border-gray-200">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Tags</h3>
-                <div className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
+              {article.tags.length > 0 && (
+                <div className="mt-10 pt-6 border-t border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-3">Tags</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {article.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Partage */}
               <div className="mt-8 pt-6 border-t border-gray-200">
@@ -233,7 +300,7 @@ export default async function BlogPostPage({
                 </h3>
                 <div className="flex gap-3">
                   <a
-                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(post.title)}`}
+                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(article.title)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-500 transition-colors"
@@ -242,7 +309,7 @@ export default async function BlogPostPage({
                     <Twitter className="h-5 w-5" />
                   </a>
                   <a
-                    href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(post.title)}`}
+                    href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(article.title)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-700 transition-colors"
@@ -264,25 +331,66 @@ export default async function BlogPostPage({
             </div>
           </article>
 
+          {/* Articles connexes */}
+          {relatedArticles.length > 0 && (
+            <section className="py-16 bg-gray-50">
+              <div className="mx-auto max-w-7xl px-6 lg:px-8">
+                <h2 className="text-2xl font-bold text-gray-900 mb-8">
+                  Articles similaires
+                </h2>
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                  {relatedArticles.map((related) => (
+                    <Link
+                      key={related._id}
+                      href={`/blog/${related.slug}`}
+                      className="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow"
+                    >
+                      <div className="relative aspect-[16/9] overflow-hidden">
+                        {related.coverImage ? (
+                          <Image
+                            src={related.coverImage}
+                            alt={related.title}
+                            fill
+                            className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-green-600" />
+                        )}
+                      </div>
+                      <div className="p-4">
+                        <h3 className="font-semibold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
+                          {related.title}
+                        </h3>
+                        <p className="mt-2 text-sm text-gray-500">
+                          {related.readingTime} min de lecture
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* CTA */}
-          <section className="py-16 bg-gray-50">
+          <section className="py-16 bg-green-600">
             <div className="mx-auto max-w-3xl px-6 lg:px-8 text-center">
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-2xl font-bold text-white">
                 Vous avez un projet vidéo ?
               </h2>
-              <p className="mt-4 text-gray-600">
+              <p className="mt-4 text-green-100">
                 Contactez-moi pour discuter de votre projet et obtenir un devis personnalisé.
               </p>
               <Link
                 href="/contact"
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-green-500 transition-colors"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-green-600 shadow-sm hover:bg-green-50 transition-colors"
               >
                 Me contacter
               </Link>
             </div>
           </section>
         </main>
-        
+
         <Footer />
       </div>
     </>

@@ -1,11 +1,7 @@
 'use client'
 import Image from 'next/image';
+import Link from 'next/link';
 import { AnimatedSection } from '@/components/animation/AnimatedSection';
-
-const stats = [
-  { label: 'Une passion sans limite à part celle de notre imagination créative', value: 'Premiere Pro, After Effects, DaVinci Resolve, Cinema 4D...' },
-  { label: 'Déposez votre avis sur mon site...', value: 'Expertise dans tous ces outils logiciels' },
-]
 
 const values = [
   {
@@ -21,7 +17,7 @@ const values = [
   {
     name: 'Apprentissage continu des nouvelles technologies et techniques',
     description:
-      'Veille technologique permanente de notre équipe sur le montage vidéo et le motion design.',
+      'Veille technologique permanente sur le montage vidéo et le motion design.',
   },
   {
     name: 'Être proactif',
@@ -80,7 +76,7 @@ export default function HeroSection() {
               clipPath:
                 'polygon(63.1% 29.5%, 100% 17.1%, 76.6% 3%, 48.4% 0%, 44.6% 4.7%, 54.5% 25.3%, 59.8% 49%, 55.2% 57.8%, 44.4% 57.2%, 27.8% 47.9%, 35.1% 81.5%, 0% 97.7%, 39.2% 100%, 35.2% 81.4%, 97.2% 52.8%, 63.1% 29.5%)',
             }}
-            className="aspect-801/1036 w-[50.0625rem] bg-linear-to-tr from-[#ff80b5] to-[#9089fc] opacity-30"
+            className="aspect-801/1036 w-[50.0625rem] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30"
           />
         </div>
         
@@ -89,15 +85,48 @@ export default function HeroSection() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-36 pb-32 sm:pt-60 lg:px-8 lg:pt-32">
             <div className="mx-auto max-w-2xl gap-x-14 lg:mx-0 lg:flex lg:max-w-none lg:items-center">
               <div className="relative w-full lg:max-w-xl lg:shrink-0 xl:max-w-2xl">
+                
+                {/* Photo de Ghilas */}
+                <div className="mb-8 flex items-center gap-6">
+                  <Image
+                    src="/photos/ghilas_profile2.jpg"
+                    alt="Ghilas Madouri - Motion Designer & Monteur Vidéo (+ Truquiste)"
+                    width={300}
+                    height={300}
+                    className="rounded-full object-cover ring-4 ring-green-600/20"
+                  />
+                  <div>
+                    <p className="text-2xl font-semibold text-green-700">Ghilas Madouri</p>
+                    <p className="text-base text-gray-500">Motion Designer & Monteur Vidéo Professionnel</p>
+                  </div>
+                </div>
+
                 <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-pretty text-green-800 sm:text-7xl">
-                 Je crée pour vous des vidéos façonnées avec amour...
+                 Je crée pour vous des vidéos façonnées avec passion ...
                 </h1>
                 <p className="mt-8 text-base sm:text-lg font-medium text-pretty text-gray-500 sm:max-w-md sm:text-xl/8 lg:max-w-none">
                   De la vidéo événementielle comme un mariage ou anniversaire, à la vidéo corporate pour votre entreprise, je suis là pour vous accompagner dans vos projets.
                 </p>
+                
+                {/* Boutons CTA */}
+                <div className="mt-10 flex flex-col sm:flex-row gap-4">
+                  <Link
+                    href="/portfolio"
+                    className="inline-flex items-center justify-center rounded-lg bg-green-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-green-500 transition-colors"
+                  >
+                    Voir mes réalisations
+                  </Link>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3 text-base font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors"
+                  >
+                    Me contacter
+                  </Link>
+                </div>
               </div>
+              
               <AnimatedSection animation="slide" direction="right" className="mt-8 sm:mt-0">
-                {/* Image gallery - Optimized for mobile */}
+                {/* Image gallery */}
                 <div className="mt-14 flex justify-center sm:justify-end gap-2 sm:gap-4 lg:gap-8 sm:-mt-44 sm:justify-start sm:pl-20 lg:mt-0 lg:pl-0">
                   <div className="ml-auto w-24 sm:w-32 md:w-44 flex-none space-y-6 pt-32 sm:ml-0 sm:pt-60 lg:order-last lg:pt-36 xl:order-none xl:pt-80">
                     <div className="relative">
@@ -164,34 +193,21 @@ export default function HeroSection() {
         </div>
       </div>
       
-      {/* Content section */}
+      {/* Content section - CENTRÉ */}
       <div className="mx-auto -mt-12 max-w-7xl px-4 sm:px-6 sm:mt-0 lg:px-8 xl:-mt-8">
-        <div className="mx-auto max-w-2xl lg:mx-0 lg:max-w-none">
+        <div className="mx-auto max-w-4xl text-center">
           <AnimatedSection animation="slide" direction="left" className="my-8">
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">Notre objectif</h2>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">
+              Mon objectif pour vous satisfaire
+            </h2>
           </AnimatedSection>
-          <div className="mt-6 flex flex-col gap-x-8 gap-y-20 lg:flex-row">
-            <div className="lg:w-full lg:max-w-2xl lg:flex-auto">
-              <p className="text-lg sm:text-xl/8 text-gray-600">
-                Notre objectif est de vous accompagner tout au long du processus d&apos;élaboration et de conception de l&apos;histoire que vous souhaitez raconter dans le cadre de votre entreprise, ou avec vos amis.
-              </p>
-              <p className="mt-10 max-w-xl text-base/7 text-gray-700">
-                Pour cela, je suis en mesure de vous proposer des prestations de tournage sur site (prise de vue, prise de son, éclairage, ...) jusqu&apos;à l&apos;édition vidéo. Je suis également en mesure de vous proposer des prestations de motion design et d&apos;effets spéciaux.
-              </p>
-            </div>
-            
-            <AnimatedSection animation="zoom" direction="down" className="my-8">
-              <div className="lg:flex lg:flex-auto lg:justify-center">
-                <dl className="w-full sm:w-64 space-y-8 xl:w-80">
-                  {stats.map((stat) => (
-                    <div key={stat.label} className="flex flex-col-reverse gap-y-4">
-                      <dt className="text-base/7 text-orange-300">{stat.label}</dt>
-                      <dd className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-orange-400">{stat.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </AnimatedSection>
+          <div className="mt-6">
+            <p className="text-lg sm:text-xl/8 text-gray-600">
+              L'objectif est de vous accompagner tout au long du processus d&apos;élaboration et de conception de l&apos;histoire que vous souhaitez raconter dans le cadre de votre entreprise, ou avec vos amis.
+            </p>
+            <p className="mt-10 text-base/7 text-gray-700">
+              Pour cela, je suis en mesure de vous proposer des prestations de tournage sur site (prise de vue, prise de son, éclairage, ...) jusqu&apos;à l&apos;édition vidéo. Je suis également en mesure de vous proposer des prestations de motion design et d&apos;effets spéciaux.
+            </p>
           </div>
         </div>
       </div>
@@ -209,18 +225,20 @@ export default function HeroSection() {
         </div>
       </AnimatedSection>
       
-      {/* Values section */}
+      {/* Values section - CENTRÉ */}
       <AnimatedSection animation="zoom" className="my-8">
         <div className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 sm:mt-40">
-          <div className="mx-auto max-w-2xl lg:mx-0">
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">Mes valeurs</h2>
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">
+              Mes valeurs
+            </h2>
             <p className="mt-6 text-base sm:text-lg/8 text-gray-600">
-             Je suis passionné par ce que je fais et dévoué à offrir les meilleurs résultats à mes clients. Voici mes valeurs clés :
+              Je suis passionné par ce que je fais et dévoué à offrir les meilleurs résultats à mes clients. Voici mes valeurs clés :
             </p>
           </div>
-          <dl className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 text-base/7 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+          <dl className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 text-base/7 sm:grid-cols-2 lg:mx-auto lg:max-w-none lg:grid-cols-3">
             {values.map((value) => (
-              <div key={value.name}>
+              <div key={value.name} className="text-center">
                 <dt className="font-semibold text-green-800">{value.name}</dt>
                 <dd className="mt-1 text-gray-600">{value.description}</dd>
               </div>

@@ -60,7 +60,7 @@ function errorResponse(message: string, status: number): NextResponse<ApiRespons
 }
 
 interface RouteParams {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 /**
@@ -71,7 +71,7 @@ export async function GET(
   { params }: RouteParams
 ): Promise<NextResponse<ApiResponse<IVideo>>> {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     if (!isValidObjectId(id)) {
       return errorResponse('ID de vidéo invalide', 400);
@@ -121,7 +121,7 @@ export async function PUT(
       return errorResponse('Non autorisé', 401);
     }
 
-    const { id } = params;
+    const { id } = await params;
 
     if (!isValidObjectId(id)) {
       return errorResponse('ID de vidéo invalide', 400);
@@ -191,7 +191,7 @@ export async function DELETE(
     //   return errorResponse('Droits insuffisants', 403);
     // }
 
-    const { id } = params;
+    const { id } = await params;
 
     if (!isValidObjectId(id)) {
       return errorResponse('ID de vidéo invalide', 400);
