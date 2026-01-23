@@ -57,10 +57,8 @@ export const authOptions: NextAuthOptions = {
         try {
           await dbConnect();
           
-          // Rechercher l'utilisateur
-          const user = await UserModel.findOne({ 
-            email: credentials.email.toLowerCase().trim() 
-          });
+          // Rechercher l'utilisateur AVEC le password
+          const user = await UserModel.findByEmail(credentials.email);
 
           if (!user) {
             throw new Error('Aucun compte trouvé avec cet email');
