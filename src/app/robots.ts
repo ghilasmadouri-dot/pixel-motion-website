@@ -18,7 +18,6 @@ export default function robots(): MetadataRoute.Robots {
           '/login',          // Page de connexion
           '/logout',         // Page de déconnexion
           '/_next/',         // Fichiers Next.js internes
-          '/studio/',        // Sanity Studio
         ],
       },
       {

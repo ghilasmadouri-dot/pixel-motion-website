@@ -78,10 +78,10 @@ function ContactSection() {
         {/* En-tête */}
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-green-800 sm:text-4xl">
-            Contactez-nous
+            Contactez moi
           </h2>
           <p className="mt-4 text-lg leading-8 text-gray-600">
-            Nous sommes à votre écoute pour tous vos projets de création vidéo et motion design.
+            je suis à votre écoute pour tous vos projets de création vidéo et motion design.
           </p>
         </div>
 
@@ -90,7 +90,7 @@ function ContactSection() {
           {/* Formulaire de contact */}
           <div className="bg-white rounded-2xl shadow-lg p-8 sm:p-12">
             <h3 className="text-2xl font-semibold text-green-800 mb-6">
-              Envoyez-nous un message
+              Envoyez moi un message
             </h3>
             
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -225,10 +225,10 @@ function ContactSection() {
             {/* Carte contact direct */}
             <div className="bg-gradient-to-br from-green-600 to-green-800 rounded-2xl p-8 text-white shadow-lg">
               <h3 className="text-2xl font-semibold mb-6">
-                Contactez-nous directement
+                Contactez moi directement
               </h3>
               <p className="text-green-50 mb-8">
-                Vous préférez nous contacter directement ? Nous sommes disponibles par téléphone ou email.
+                Vous préférez je vous contacte directement ? Je suis disponibles par téléphone ou email.
               </p>
 
               <div className="space-y-6">
@@ -282,7 +282,7 @@ function ContactSection() {
             {/* Carte horaires */}
             <div className="bg-white rounded-2xl shadow-lg p-8">
               <h3 className="text-xl font-semibold text-green-800 mb-6">
-                Disponibilité
+                Disponibilité par téléphone et mail
               </h3>
               <div className="space-y-4 text-gray-600">
                 <div className="flex justify-between items-center pb-3 border-b border-gray-200">
@@ -301,7 +301,7 @@ function ContactSection() {
 
               <div className="mt-6 p-4 bg-orange-50 rounded-lg border border-orange-200">
                 <p className="text-sm text-orange-800">
-                  <strong>Réponse rapide :</strong> Nous nous engageons à répondre à votre demande sous 24h ouvrées.
+                  <strong>Réponse rapide :</strong> Je m'engage à répondre à votre demande sous 24h/72hrs ouvrées.
                 </p>
               </div>
             </div>

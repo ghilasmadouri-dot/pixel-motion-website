@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Calendar, Clock, ArrowRight } from 'lucide-react';
 
 interface BlogPost {
+  _id?: string;
   slug: string;
   title: string;
   excerpt: string;
@@ -19,48 +20,16 @@ interface BlogPost {
   };
 }
 
-// Articles de démonstration (à remplacer par des données de Sanity)
-const defaultPosts: BlogPost[] = [
-  {
-    slug: 'tendances-motion-design-2025',
-    title: 'Les tendances du motion design en 2025',
-    excerpt: 'Découvrez les nouvelles tendances qui façonnent l\'industrie du motion design cette année.',
-    coverImage: '/photos/slider_home/behind-the-scenes-2023-11-27-05-37-23-utc.jpg',
-    publishedAt: '2025-01-15',
-    readingTime: 5,
-    category: 'Tendances',
-    author: {
-      name: 'Ghilas Madouri',
-      image: '/photos/ghilas_profile2.jpg',
-    },
-  },
-  {
-    slug: 'optimiser-workflow-premiere-pro',
-    title: 'Optimiser son workflow dans Premiere Pro',
-    excerpt: 'Conseils et astuces pour gagner du temps et améliorer votre efficacité dans Adobe Premiere Pro.',
-    coverImage: '/photos/slider_home/two-photographers-working-on-the-computers-in-the-2023-11-27-04-58-01-utc.jpg',
-    publishedAt: '2025-01-10',
-    readingTime: 8,
-    category: 'Tutoriels',
-    author: {
-      name: 'Ghilas Madouri',
-      image: '/photos/ghilas_profile2.jpg',
-    },
-  },
-  {
-    slug: 'colorimetrie-video-guide',
-    title: 'Guide complet de la colorimétrie vidéo',
-    excerpt: 'Maîtrisez l\'art de l\'étalonnage couleur pour donner vie à vos créations vidéo.',
-    coverImage: '/photos/slider_home/colorist-examining-script-at-office-2023-11-27-05-28-16-utc.jpg',
-    publishedAt: '2025-01-05',
-    readingTime: 12,
-    category: 'Techniques',
-    author: {
-      name: 'Ghilas Madouri',
-      image: '/photos/ghilas_profile2.jpg',
-    },
-  },
-];
+// Mapping des catégories pour l'affichage
+const categoryLabels: Record<string, string> = {
+  actualites: 'Actualités',
+  tutoriels: 'Tutoriels',
+  coulisses: 'Coulisses',
+  tendances: 'Tendances',
+  techniques: 'Techniques',
+  conseils: 'Conseils',
+  autre: 'Autre',
+};
 
 // Formater la date en français
 const formatDate = (dateString: string): string => {
@@ -97,7 +66,7 @@ const BlogCard = ({ post, featured = false }: { post: BlogPost; featured?: boole
         {/* Badge catégorie */}
         <div className="absolute top-4 left-4">
           <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/90 text-green-700 backdrop-blur-sm">
-            {post.category}
+            {categoryLabels[post.category] || post.category}
           </span>
         </div>
       </div>
@@ -152,19 +121,27 @@ const BlogCard = ({ post, featured = false }: { post: BlogPost; featured?: boole
 };
 
 export default function BlogSection() {
-  const [posts, setPosts] = useState<BlogPost[]>(defaultPosts);
-  const [isLoading, setIsLoading] = useState(false);
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // TODO: Récupérer les articles depuis Sanity
+  // Récupérer les articles depuis l'API MongoDB
   useEffect(() => {
     const fetchPosts = async () => {
       setIsLoading(true);
+      setError(null);
       try {
-        // const response = await fetch('/api/blog?limit=3');
-        // const data = await response.json();
-        // if (data.success) setPosts(data.data);
-      } catch (error) {
-        console.error('Erreur lors de la récupération des articles:', error);
+        const response = await fetch('/api/articles?limit=4&sortBy=publishedAt&sortOrder=desc');
+        const data = await response.json();
+        
+        if (data.success && data.data) {
+          setPosts(data.data);
+        } else {
+          setError('Erreur lors du chargement des articles');
+        }
+      } catch (err) {
+        console.error('Erreur lors de la récupération des articles:', err);
+        setError('Impossible de charger les articles');
       } finally {
         setIsLoading(false);
       }
@@ -192,6 +169,10 @@ export default function BlogSection() {
         {isLoading ? (
           <div className="mt-12 flex justify-center">
             <div className="animate-spin rounded-full h-12 w-12 border-4 border-green-600 border-t-transparent" />
+          </div>
+        ) : error ? (
+          <div className="mt-12 text-center text-red-500">
+            {error}
           </div>
         ) : posts.length > 0 ? (
           <div className="mt-12 space-y-12">

@@ -1,9 +1,12 @@
 // app/sitemap.ts
 import { MetadataRoute } from 'next';
+import dbConnect from '@/lib/mongodb';
+import ArticleModel from '@/models/Article';
+import VideoModel from '@/models/Video';
 
 /**
  * Génère le sitemap dynamique du site
- * Les vidéos et articles de blog sont ajoutés dynamiquement
+ * Les vidéos et articles de blog sont récupérés depuis MongoDB
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXTAUTH_URL || 'https://gaia.movie';
@@ -60,36 +63,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // Pages dynamiques - Articles de blog
-  // TODO: Récupérer les articles depuis Sanity
+  // Pages dynamiques - Articles de blog depuis MongoDB
   let blogPages: MetadataRoute.Sitemap = [];
   
   try {
-    // Exemple de récupération des articles de blog
-    // const posts = await fetchBlogPosts();
-    // blogPages = posts.map((post) => ({
-    //   url: `${baseUrl}/blog/${post.slug}`,
-    //   lastModified: new Date(post.updatedAt),
-    //   changeFrequency: 'monthly' as const,
-    //   priority: 0.6,
-    // }));
+    await dbConnect();
+    const articles = await ArticleModel.find({ 
+      active: true, 
+      status: 'published' 
+    }).select('slug updatedAt').lean();
+    
+    blogPages = articles.map((article) => ({
+      url: `${baseUrl}/blog/${article.slug}`,
+      lastModified: new Date(article.updatedAt),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    }));
   } catch (error) {
     console.error('Erreur lors de la récupération des articles pour le sitemap:', error);
   }
 
-  // Pages dynamiques - Vidéos du portfolio
-  // TODO: Récupérer les vidéos depuis MongoDB
+  // Pages dynamiques - Vidéos du portfolio depuis MongoDB
   let videoPages: MetadataRoute.Sitemap = [];
   
   try {
-    // Exemple de récupération des vidéos
-    // const videos = await fetchVideos();
-    // videoPages = videos.map((video) => ({
-    //   url: `${baseUrl}/videos/${video._id}`,
-    //   lastModified: new Date(video.updatedAt),
-    //   changeFrequency: 'monthly' as const,
-    //   priority: 0.5,
-    // }));
+    await dbConnect();
+    const videos = await VideoModel.find({ 
+      active: true, 
+      status: 'published' 
+    }).select('_id updatedAt').lean();
+    
+    videoPages = videos.map((video) => ({
+      url: `${baseUrl}/portfolio/${video._id}`,
+      lastModified: new Date(video.updatedAt),
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    }));
   } catch (error) {
     console.error('Erreur lors de la récupération des vidéos pour le sitemap:', error);
   }

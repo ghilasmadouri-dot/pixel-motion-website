@@ -72,7 +72,7 @@ export interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
-  content: unknown; // Portable Text de Sanity
+  content: string; // Contenu HTML ou Markdown
   coverImage?: string;
   author: {
     name: string;

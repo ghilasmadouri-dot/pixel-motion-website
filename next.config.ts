@@ -12,39 +12,11 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'images.unsplash.com',
+        hostname: '**', // Accepte TOUS les domaines en HTTPS
       },
       {
-        protocol: 'https',
-        hostname: 'tailwindui.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'via.placeholder.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'cdn.sanity.io',
-        pathname: '**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'img.youtube.com',
-        pathname: '**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'i.ytimg.com',
-        pathname: '**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'upload.wikimedia.org',
-        pathname: '**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'placehold.co', // Ajout pour les placeholders
+        protocol: 'http',
+        hostname: '**', // Accepte TOUS les domaines en HTTP (optionnel)
       },
     ],
   },
