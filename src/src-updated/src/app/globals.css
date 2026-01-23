@@ -1,0 +1,310 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========================================
+   Variables CSS personnalisées
+   ======================================== */
+:root {
+  /* Couleurs principales GAIA */
+  --color-primary: #16a34a;
+  --color-primary-light: #22c55e;
+  --color-primary-dark: #15803d;
+
+  --color-accent: #f59e0b;
+  --color-accent-light: #fbbf24;
+  --color-accent-dark: #d97706;
+
+  /* Couleurs de fond */
+  --background: #fafafa;
+  /* ← Gris très léger au lieu de #ffffff */
+  --foreground: #171717;
+  --text-primary: #1f2937;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+
+  /* Hauteur du header */
+  --header-height: 80px;
+
+  /* Transitions */
+  --transition-fast: 150ms;
+  --transition-base: 200ms;
+  --transition-slow: 300ms;
+}
+
+/* Mode sombre (préparé pour une future implémentation) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --text-primary: #f3f4f6;
+    --text-secondary: #d1d5db;
+    --text-muted: #6b7280;
+  }
+}
+
+/* ========================================
+   Styles de base
+   ======================================== */
+html {
+  scroll-behavior: smooth;
+  background-color: #fafafa !important;
+  /* ← Gris très léger */
+}
+
+body {
+  color: var(--text-primary);
+  background: transparent;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* ========================================
+   Classes utilitaires personnalisées
+   ======================================== */
+@layer components {
+  /* Container GAIA */
+  .gaia-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  
+  /* Titres */
+  .gaia-title {
+    @apply text-4xl font-bold tracking-tight text-green-800;
+  }
+  
+  .gaia-subtitle {
+    @apply text-2xl font-semibold text-green-700;
+  }
+  
+  /* Texte */
+  .gaia-text {
+    @apply text-base text-gray-600 leading-relaxed;
+  }
+  
+  .gaia-text-large {
+    @apply text-lg text-gray-600 leading-relaxed;
+  }
+  
+  /* Boutons */
+  .gaia-btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 
+           bg-green-600 text-white font-semibold rounded-lg
+           shadow-sm hover:bg-green-500 
+           focus-visible:outline focus-visible:outline-2 
+           focus-visible:outline-offset-2 focus-visible:outline-green-600
+           transition-colors duration-200;
+  }
+  
+  .gaia-btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3 
+           bg-white text-gray-900 font-semibold rounded-lg
+           shadow-sm ring-1 ring-inset ring-gray-300 
+           hover:bg-gray-50 transition-colors duration-200;
+  }
+  
+  .gaia-btn-accent {
+    @apply inline-flex items-center justify-center px-6 py-3 
+           bg-orange-400 text-white font-semibold rounded-lg
+           shadow-sm hover:bg-orange-500 
+           transition-colors duration-200;
+  }
+  
+  /* Cards */
+  .gaia-card {
+    @apply bg-white rounded-2xl shadow-lg overflow-hidden 
+           border border-gray-100 transition-shadow duration-300
+           hover:shadow-xl;
+  }
+  
+  /* Inputs */
+  .gaia-input {
+    @apply block w-full rounded-lg border-0 px-4 py-3 
+           text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 
+           placeholder:text-gray-400 
+           focus:ring-2 focus:ring-inset focus:ring-green-600 
+           transition-shadow duration-200;
+  }
+  
+  /* Badge */
+  .gaia-badge {
+    @apply inline-flex items-center px-3 py-1 
+           text-xs font-semibold rounded-full;
+  }
+  
+  .gaia-badge-green {
+    @apply gaia-badge bg-green-100 text-green-700;
+  }
+  
+  .gaia-badge-orange {
+    @apply gaia-badge bg-orange-100 text-orange-700;
+  }
+  
+  /* Liens */
+  .gaia-link {
+    @apply text-green-600 hover:text-green-500 
+           underline underline-offset-4 transition-colors;
+  }
+  
+  /* Section spacing */
+  .gaia-section {
+    @apply py-16 sm:py-24;
+  }
+  
+  /* Gradient animé (optionnel) */
+  .bg-animated-gradient {
+    @apply bg-gradient-to-br from-gray-50 via-green-50 to-orange-50 
+           bg-[length:300%_300%];
+    animation: gradientShift 18s ease infinite;
+  }
+}
+
+/* ========================================
+   Animations
+   ======================================== */
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Classes d'animation */
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.5s ease-out;
+  }
+  
+  .animate-pulse-slow {
+    animation: pulse-slow 3s ease-in-out infinite;
+  }
+}
+
+/* ========================================
+   Utilitaires de texte
+   ======================================== */
+@layer utilities {
+  /* Truncation multi-lignes */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  /* Text balance pour les titres */
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ========================================
+   Focus visible personnalisé
+   ======================================== */
+@layer utilities {
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2 
+           focus-visible:ring-green-600 focus-visible:ring-offset-2;
+  }
+}
+
+/* ========================================
+   Accessibilité
+   ======================================== */
+/* Cacher visuellement mais garder accessible */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Skip link pour navigation clavier */
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 
+         focus:z-50 focus:px-4 focus:py-2 focus:bg-green-600 
+         focus:text-white focus:rounded-lg;
+}
+
+/* ========================================
+   Print styles
+   ======================================== */
+@media print {
+  body {
+    background: white;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+}

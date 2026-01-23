@@ -10,16 +10,6 @@ interface VideoFormProps {
   onCancel: () => void;
 }
 
-const CATEGORIES = [
-  { value: 'clip', label: 'Clip musical' },
-  { value: 'pub', label: 'Publicité' },
-  { value: 'corporate', label: 'Corporate' },
-  { value: 'documentaire', label: 'Documentaire' },
-  { value: 'court-metrage', label: 'Court-métrage' },
-  { value: 'motion-design', label: 'Motion Design' },
-  { value: 'autre', label: 'Autre' },
-];
-
 export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps) {
   const [formData, setFormData] = useState({
     title: '',
@@ -34,6 +24,8 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
   const [tagsInput, setTagsInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [categories, setCategories] = useState<{ value: string; label: string }[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
 
   // Pré-remplir le formulaire si édition
   useEffect(() => {
@@ -50,6 +42,31 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
       setTagsInput((video.tags || []).join(', '));
     }
   }, [video]);
+
+  // Charger les catégories depuis l'API
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setLoadingCategories(true);
+        const response = await fetch('/api/categories?isActive=true&sortBy=order&sortOrder=asc&limit=100');
+        const data = await response.json();
+        
+        if (data.success) {
+          const categoryOptions = data.data.map((cat: { name: string }) => ({
+            value: cat.name,
+            label: cat.name,
+          }));
+          setCategories(categoryOptions);
+        }
+      } catch (error) {
+        console.error('Error loading categories:', error);
+      } finally {
+        setLoadingCategories(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   // Extraire l'ID YouTube de l'URL
   const extractYouTubeId = (url: string): string | null => {
@@ -186,19 +203,36 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
 
       {/* Catégorie */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
-        <select
-          value={formData.category}
-          onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-        >
-          <option value="">Sélectionner une catégorie</option>
-          {CATEGORIES.map((cat) => (
-            <option key={cat.value} value={cat.value}>
-              {cat.label}
-            </option>
-          ))}
-        </select>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Catégorie <span className="text-red-500">*</span>
+        </label>
+        {loadingCategories ? (
+          <div className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Chargement des catégories...
+          </div>
+        ) : (
+          <>
+            <select
+              value={formData.category}
+              onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              required
+            >
+              <option value="">Sélectionner une catégorie</option>
+              {categories.map((cat) => (
+                <option key={cat.value} value={cat.value}>
+                  {cat.label}
+                </option>
+              ))}
+            </select>
+            {categories.length === 0 && (
+              <p className="mt-1 text-xs text-orange-600">
+                Aucune catégorie active. Veuillez en créer une dans la section Catégories.
+              </p>
+            )}
+          </>
+        )}
       </div>
 
       {/* Tags */}

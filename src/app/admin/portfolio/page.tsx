@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowLeft, Play, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import DataGrid, { Column } from '@/components/admin/DataGrid';
@@ -21,16 +21,6 @@ interface VideoData {
   createdAt: string;
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  clip: 'Clip musical',
-  pub: 'Publicité',
-  corporate: 'Corporate',
-  documentaire: 'Documentaire',
-  'court-metrage': 'Court-métrage',
-  'motion-design': 'Motion Design',
-  autre: 'Autre',
-};
-
 // Extraire l'ID YouTube d'une URL
 const extractYouTubeId = (url: string): string | null => {
   if (!url) return null;
@@ -44,6 +34,37 @@ export default function PortfolioPage() {
   const [editingVideo, setEditingVideo] = useState<VideoData | null>(null);
   const [viewingVideo, setViewingVideo] = useState<VideoData | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [categoryFilters, setCategoryFilters] = useState<{ value: string; label: string }[]>([]);
+  const [categoryLabels, setCategoryLabels] = useState<Record<string, string>>({});
+
+  // Charger les catégories depuis l'API
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch('/api/categories?isActive=true&sortBy=order&sortOrder=asc&limit=100');
+        const data = await response.json();
+        
+        if (data.success) {
+          const categoryOptions = data.data.map((cat: { name: string }) => ({
+            value: cat.name,
+            label: cat.name,
+          }));
+          setCategoryFilters(categoryOptions);
+          
+          // Créer un mapping pour l'affichage
+          const labels: Record<string, string> = {};
+          data.data.forEach((cat: { name: string }) => {
+            labels[cat.name] = cat.name;
+          });
+          setCategoryLabels(labels);
+        }
+      } catch (error) {
+        console.error('Error loading categories:', error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   const columns: Column<VideoData>[] = [
     {
@@ -100,7 +121,7 @@ export default function PortfolioPage() {
       render: (video) =>
         video.category ? (
           <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
-            {CATEGORY_LABELS[video.category] || video.category}
+            {categoryLabels[video.category] || video.category}
           </span>
         ) : (
           <span className="text-gray-400 text-xs">-</span>
@@ -158,7 +179,7 @@ export default function PortfolioPage() {
     {
       key: 'category',
       label: 'Catégorie',
-      options: Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
+      options: categoryFilters,
     },
     {
       key: 'active',
@@ -297,7 +318,7 @@ export default function PortfolioPage() {
               <div>
                 {viewingVideo.category && (
                   <p className="text-sm text-gray-500">
-                    Catégorie : {CATEGORY_LABELS[viewingVideo.category] || viewingVideo.category}
+                    Catégorie : {categoryLabels[viewingVideo.category] || viewingVideo.category}
                   </p>
                 )}
                 <p className="text-sm text-gray-500">Vues : {viewingVideo.viewCount || 0}</p>
