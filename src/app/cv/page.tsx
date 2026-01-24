@@ -343,8 +343,8 @@ const CV: NextPage = () => {
                   Me contacter 📞
                 </a>
                 <a 
-                  href="/CV/CV_Ghilas_MADOURI.pdf"
-                  download="CV_Ghilas_MADOURI.pdf"
+                  href="/CV/CV_GHILAS_MADOURI.pdf"
+                  download="CV_GHILAS_MADOURI.pdf"
                   className="rounded-xl bg-green-800 px-8 py-4 text-lg font-semibold text-white shadow-lg hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 text-center"
               >
                   Télécharger le CV 📥
