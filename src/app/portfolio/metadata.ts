@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Portfolio',
-  description: 'Découvrez nos réalisations en motion design, montage vidéo et effets spéciaux. Vidéos corporate, événementielles et créatives.',
+  description: 'Découvrez mes réalisations en motion design, montage vidéo et effets spéciaux. Vidéos corporate, événementielles et créatives.',
   keywords: [
     'portfolio motion design',
     'réalisations vidéo',
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Portfolio - Gaïa Motion Design',
-    description: 'Découvrez nos réalisations en motion design et montage vidéo.',
+    description: 'Découvrez mes réalisations en motion design et montage vidéo.',
     type: 'website',
   },
 };

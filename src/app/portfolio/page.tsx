@@ -367,7 +367,7 @@ const Portfolio: NextPage = () => {
         
         <div className="container mx-auto px-4 py-8 mt-24">
           <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-pretty text-green-800 mb-8 text-center">
-            Notre Portfolio
+            Mon Portfolio professionnel
           </h1>
 
           {/* Compteur de résultats */}

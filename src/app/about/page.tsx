@@ -8,30 +8,30 @@ import BackgroundPattern from '@/components/ui/BackgroundPattern';
 
 export const metadata: Metadata = {
   title: 'À propos',
-  description: 'Découvrez Gaïa Motion Design, studio de création vidéo passionné par le motion design, le montage vidéo et les effets spéciaux.',
+  description: 'Découvrez GM Post Prod, studio de création vidéo passionné par le motion design, le montage vidéo et les effets spéciaux.',
   keywords: [
     'à propos',
     'motion designer',
     'monteur vidéo freelance',
     'studio création vidéo',
-    'Florent Lefèvre',
+    'Ghilas Madouri'
   ],
 };
 
 const skills = [
-  { name: 'Adobe Premiere Pro', level: 95 },
-  { name: 'Adobe After Effects', level: 90 },
-  { name: 'DaVinci Resolve', level: 85 },
-  { name: 'Cinema 4D', level: 75 },
-  { name: 'Adobe Photoshop', level: 85 },
-  { name: 'Adobe Illustrator', level: 80 },
+  { name: 'Adobe Premiere Pro', level: 100 },
+  { name: 'Adobe After Effects', level: 85 },
+  { name: 'DaVinci Resolve', level: 90 },
+  { name: 'Cinema 4D', level: 60 },
+  { name: 'Adobe Photoshop', level: 70 },
+  { name: 'Adobe Illustrator', level: 75 },
 ];
 
 const timeline = [
   {
     year: '2024',
-    title: 'Création de Gaïa Motion Design',
-    description: 'Lancement officiel du studio de création vidéo et motion design.',
+    title: 'Création de GM Post Prod',
+    description: 'Lancement officiel du studio de création vidéo et motion design, de Ghilas MADOURI.',
   },
   {
     year: '2023',
@@ -66,8 +66,8 @@ export default function AboutPage() {
                 <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-2 lg:items-center">
                   {/* Texte */}
                   <div>
-                    <h1 className="text-4xl font-bold tracking-tight text-green-800 sm:text-5xl">
-                      À propos de Gaïa Motion Design
+                    <h1 className="text-3xl font-bold tracking-tight text-green-800 sm:text-3xl">
+                      À propos de GM Post Prod
                     </h1>
                     <p className="mt-6 text-lg leading-8 text-gray-600">
                       Passionné par l'image et le mouvement, je crée des vidéos qui racontent 
