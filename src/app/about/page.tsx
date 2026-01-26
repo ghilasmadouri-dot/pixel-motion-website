@@ -97,18 +97,20 @@ export default function AboutPage() {
                   </div>
                   
                   {/* Image */}
-                  <div className="relative">
-                    <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-gray-100 shadow-xl">
-                      <Image
-                        src="/photos/about/profile.jpg"
-                        alt="Florent Lefèvre - Fondateur de Gaïa Motion Design"
-                        fill
-                        className="object-cover"
-                        priority
-                      />
+                  <div className="relative flex items-center justify-center">
+                    <div className="relative">
+                      <div className="relative h-[500px] w-80 rounded-2xl overflow-hidden shadow-lg">
+                        <Image
+                          src="/photos/ghilas_profile2.jpg"
+                          alt="GM Post Prod - Ghilas Madouri"
+                          fill
+                          className="object-cover object-center"
+                          priority
+                        />
+                      </div>
+                      {/* Décoration */}
+                      <div className="absolute -bottom-4 -right-4 h-[480px] w-72 rounded-2xl bg-green-600/20 -z-10" />
                     </div>
-                    {/* Décoration */}
-                    <div className="absolute -bottom-4 -right-4 h-72 w-72 rounded-2xl bg-green-600/10 -z-10" />
                   </div>
                 </div>
               </div>
