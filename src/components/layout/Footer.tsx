@@ -99,7 +99,7 @@ export default function Footer() {
           })}
         </div>
         <p className="mt-10 text-center text-sm/6 text-gray-500">
-          &copy; 2025 - GM Post Prod - Ghilas Madouri. Tous droits réservés.
+          &copy; 2026 - Pixel Motion - Ghilas Madouri. Tous droits réservés.
         </p>
       </div>
     </footer>

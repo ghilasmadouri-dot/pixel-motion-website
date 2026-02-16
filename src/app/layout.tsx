@@ -10,14 +10,14 @@ const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | GM Post Prod',
-    default: 'GM Post Prod - Ghilas Madouri',
+    template: '%s | Pixel Motion',
+    default: 'Pixel Motion - Ghilas Madouri',
   },
   description: 'Studio de création numérique spécialisé dans le motion design, l\'animation et le montage vidéo.',
-  keywords: ['Motion Design', 'GM Post Prod', 'Ghilas Madouri', 'Studio créatif', 'Montage vidéo'],
+  keywords: ['Motion Design', 'Pixel Motion', 'Ghilas Madouri', 'Studio créatif', 'Montage vidéo'],
   authors: [{ name: 'Ghilas Madouri' }],
-  creator: 'GM Post Prod',
-  publisher: 'GM Post Prod',
+  creator: 'Pixel Motion',
+  publisher: 'Pixel Motion',
   formatDetection: {
     email: true,
     address: true,

@@ -8,7 +8,7 @@ import BackgroundPattern from '@/components/ui/BackgroundPattern';
 
 export const metadata: Metadata = {
   title: 'À propos',
-  description: 'Découvrez GM Post Prod, studio de création vidéo passionné par le motion design, le montage vidéo et les effets spéciaux.',
+  description: 'Découvrez Pixel Motion, studio de création vidéo passionné par le motion design, le montage vidéo et les effets spéciaux.',
   keywords: [
     'à propos',
     'motion designer',
@@ -30,7 +30,7 @@ const skills = [
 const timeline = [
   {
     year: '2024',
-    title: 'Création de GM Post Prod',
+    title: 'Création de Pixel Motion',
     description: 'Lancement officiel du studio de création vidéo et motion design, de Ghilas MADOURI.',
   },
   {
@@ -67,7 +67,7 @@ export default function AboutPage() {
                   {/* Texte */}
                   <div>
                     <h1 className="text-3xl font-bold tracking-tight text-green-800 sm:text-3xl">
-                      À propos de GM Post Prod
+                      À propos de Pixel Motion
                     </h1>
                     <p className="mt-6 text-lg leading-8 text-gray-600">
                       Passionné par l'image et le mouvement, je crée des vidéos qui racontent 
@@ -102,7 +102,7 @@ export default function AboutPage() {
                       <div className="relative h-[500px] w-80 rounded-2xl overflow-hidden shadow-lg">
                         <Image
                           src="/photos/ghilas_profile2.jpg"
-                          alt="GM Post Prod - Ghilas Madouri"
+                          alt="Pixel Motion - Ghilas Madouri"
                           fill
                           className="object-cover object-center"
                           priority

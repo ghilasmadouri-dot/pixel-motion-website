@@ -1,11 +1,12 @@
 <<<<<<< HEAD
-# 🔧 GM Post Prod - Corrections
+
+# 🔧 Pixel Motion - Corrections
 
 ## Fichiers corrigés
 
 ### Changements principaux :
 
-1. **Renommage "Gaïa" → "GM Post Prod / Ghilas Madouri"**
+1. **Renommage "Gaïa" → "Pixel Motion / Ghilas Madouri"**
    - `layout.tsx` : métadonnées
    - `Header.tsx` : titre
    - `Footer.tsx` : copyright
@@ -40,7 +41,7 @@ Extraire le ZIP et copier les fichiers dans votre projet :
 
 ```
 src/app/layout.tsx           → remplacer
-src/app/page.tsx             → remplacer  
+src/app/page.tsx             → remplacer
 src/app/contact/page.tsx     → remplacer
 src/components/layout/       → remplacer tout le dossier
 src/components/sections/     → remplacer tout le dossier
@@ -70,7 +71,6 @@ npm run dev
 ## ⚠️ Important
 
 - Ne pas modifier les credentials EmailJS dans `.env.local` sauf si vous créez votre propre compte EmailJS
-- Le fichier `.env.local` ne doit **jamais** être commité sur Git (déjà dans `.gitignore`)
-=======
+- # Le fichier `.env.local` ne doit **jamais** être commité sur Git (déjà dans `.gitignore`)
 
->>>>>>> db53833b9a8fa17a367ef76a25c0c54f81673955
+> > > > > > > db53833b9a8fa17a367ef76a25c0c54f81673955
