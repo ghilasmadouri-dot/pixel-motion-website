@@ -6,6 +6,9 @@ import dbConnect from '@/lib/mongodb';
 import VideoModel, { IVideo } from '@/models/Video';
 import CategoryModel from '@/models/Category'; // AJOUT
 import { authOptions } from '@/lib/auth';
+import { requireAdmin, isAdminSession, escapeRegex, safeSortField } from '@/lib/security';
+
+const SORT_FIELDS = ['createdAt', 'updatedAt', 'title', 'category', 'viewCount', 'active'] as const;
 
 // Schéma de validation pour la création de vidéo
 const createVideoSchema = z.object({
@@ -83,6 +86,7 @@ export async function GET(
 ): Promise<NextResponse<ApiResponse<IVideo[]>>> {
   try {
     const session = await getServerSession(authOptions);
+    const isAdmin = isAdminSession(session);
     
     await dbConnect();
     
@@ -92,7 +96,7 @@ export async function GET(
     const { searchParams } = new URL(request.url);
     
     // NOUVEAU : Pour les utilisateurs non connectés, filtrer par catégories actives
-    if (!session) {
+    if (!isAdmin) {
       query.active = true;
       
       // Récupérer les catégories actives
@@ -123,7 +127,7 @@ export async function GET(
     // Recherche textuelle
     const search = searchParams.get('search');
     if (search && search.trim()) {
-      const searchRegex = new RegExp(search.trim(), 'i');
+      const searchRegex = new RegExp(escapeRegex(search.trim()), 'i');
       query.$or = [
         { title: searchRegex },
         { description: searchRegex },
@@ -132,12 +136,12 @@ export async function GET(
     }
     
     // Pagination
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = Math.min(parseInt(searchParams.get('limit') || '20', 10), 100);
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+    const limit = Math.min(Math.max(1, parseInt(searchParams.get('limit') || '20', 10) || 20), 100);
     const skip = (page - 1) * limit;
     
     // Tri dynamique
-    const sortBy = searchParams.get('sortBy') || 'createdAt';
+    const sortBy = safeSortField(searchParams.get('sortBy'), SORT_FIELDS, 'createdAt');
     const sortOrder = searchParams.get('sortOrder') === 'asc' ? 1 : -1;
     const sortOptions: Record<string, 1 | -1> = { [sortBy]: sortOrder };
     
@@ -167,7 +171,7 @@ export async function GET(
     );
     
     // Cache pour les utilisateurs non authentifiés
-    if (!session) {
+    if (!isAdmin) {
       response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     }
     
@@ -190,11 +194,8 @@ export async function DELETE(
   request: NextRequest
 ): Promise<NextResponse<ApiResponse>> {
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session) {
-      return errorResponse('Non autorisé', 401);
-    }
+    const auth = await requireAdmin();
+    if (auth instanceof NextResponse) return auth;
 
     let body: unknown;
     try {
@@ -235,12 +236,9 @@ export async function POST(
   request: NextRequest
 ): Promise<NextResponse<ApiResponse<IVideo>>> {
   try {
-    // Vérifier l'authentification
-    const session = await getServerSession(authOptions);
-    
-    if (!session) {
-      return errorResponse('Non autorisé', 401);
-    }
+    // Réservé aux administrateurs
+    const auth = await requireAdmin();
+    if (auth instanceof NextResponse) return auth;
     
     // Parser le body
     let body: unknown;

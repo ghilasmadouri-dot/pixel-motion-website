@@ -6,8 +6,12 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Video from '@/models/Video';
 import Category from '@/models/Category';
+import { requireAdmin } from '@/lib/security';
 
 export async function GET() {
+  const auth = await requireAdmin();
+  if (auth instanceof NextResponse) return auth;
+
   try {
     await dbConnect();
 
@@ -38,7 +42,7 @@ export async function GET() {
 
     // Catégories les plus utilisées
     const categoryUsage = await Video.aggregate([
-      { $match: { category: { $ne: null, $ne: '' } } },
+      { $match: { category: { $nin: [null, ''] } } },
       { $group: { _id: '$category', count: { $sum: 1 } } },
       { $sort: { count: -1 } },
       { $limit: 5 },

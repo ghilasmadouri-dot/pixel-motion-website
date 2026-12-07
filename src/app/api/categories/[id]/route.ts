@@ -7,20 +7,22 @@ import dbConnect from '@/lib/mongodb';
 import Category from '@/models/Category';
 import Video from '@/models/Video';
 import mongoose from 'mongoose';
+import { requireAdmin, escapeRegex } from '@/lib/security';
 
-type Params = {
-  id: string;
+// Next.js 15 : les paramètres de route sont une promesse
+type RouteContext = {
+  params: Promise<{ id: string }>;
 };
 
 // GET /api/categories/[id] - Récupérer une catégorie
 export async function GET(
   request: NextRequest,
-  { params }: { params: Params }
+  { params }: RouteContext
 ) {
   try {
     await dbConnect();
 
-    const { id } = params;
+    const { id } = await params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(
@@ -60,12 +62,15 @@ export async function GET(
 // PUT /api/categories/[id] - Mettre à jour une catégorie
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Params }
+  { params }: RouteContext
 ) {
+  const auth = await requireAdmin();
+  if (auth instanceof NextResponse) return auth;
+
   try {
     await dbConnect();
 
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
     const { name, description, color, icon, order, isActive } = body;
 
@@ -86,7 +91,7 @@ export async function PUT(
 
     // Vérifier si une autre catégorie avec ce nom existe
     const existingCategory = await Category.findOne({
-      name: { $regex: new RegExp(`^${name.trim()}$`, 'i') },
+      name: { $regex: new RegExp(`^${escapeRegex(name.trim())}$`, 'i') },
       _id: { $ne: id },
     });
 
@@ -148,12 +153,15 @@ export async function PUT(
 // DELETE /api/categories/[id] - Supprimer une catégorie
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Params }
+  { params }: RouteContext
 ) {
+  const auth = await requireAdmin();
+  if (auth instanceof NextResponse) return auth;
+
   try {
     await dbConnect();
 
-    const { id } = params;
+    const { id } = await params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(

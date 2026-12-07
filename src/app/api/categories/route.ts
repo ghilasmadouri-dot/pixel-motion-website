@@ -6,6 +6,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Category from '@/models/Category';
 import Video from '@/models/Video';
+import { requireAdmin, escapeRegex, safeSortField } from '@/lib/security';
+
+const SORT_FIELDS = ['order', 'name', 'createdAt', 'updatedAt', 'isActive'] as const;
 
 // GET /api/categories - Récupérer toutes les catégories
 export async function GET(request: NextRequest) {
@@ -13,10 +16,10 @@ export async function GET(request: NextRequest) {
     await dbConnect();
 
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '50');
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+    const limit = Math.min(Math.max(1, parseInt(searchParams.get('limit') || '50', 10) || 50), 100);
     const search = searchParams.get('search') || '';
-    const sortBy = searchParams.get('sortBy') || 'order';
+    const sortBy = safeSortField(searchParams.get('sortBy'), SORT_FIELDS, 'order');
     const sortOrder = searchParams.get('sortOrder') === 'asc' ? 1 : -1;
     const isActive = searchParams.get('isActive');
 
@@ -25,8 +28,8 @@ export async function GET(request: NextRequest) {
 
     if (search) {
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
+        { description: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 
@@ -79,6 +82,9 @@ export async function GET(request: NextRequest) {
 
 // POST /api/categories - Créer une nouvelle catégorie
 export async function POST(request: NextRequest) {
+  const auth = await requireAdmin();
+  if (auth instanceof NextResponse) return auth;
+
   try {
     await dbConnect();
 
@@ -95,7 +101,7 @@ export async function POST(request: NextRequest) {
 
     // Vérifier si la catégorie existe déjà
     const existingCategory = await Category.findOne({
-      name: { $regex: new RegExp(`^${name.trim()}$`, 'i') },
+      name: { $regex: new RegExp(`^${escapeRegex(name.trim())}$`, 'i') },
     });
 
     if (existingCategory) {

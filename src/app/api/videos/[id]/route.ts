@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import dbConnect from '@/lib/mongodb';
 import VideoModel, { IVideo } from '@/models/Video';
 import { authOptions } from '@/lib/auth';
+import { requireAdmin, isAdminSession } from '@/lib/security';
 
 // Schéma de validation pour la mise à jour
 const updateVideoSchema = z.object({
@@ -87,7 +88,7 @@ export async function GET(
 
     // Vérifier si l'utilisateur peut voir les vidéos inactives
     const session = await getServerSession(authOptions);
-    if (!video.active && !session) {
+    if (!video.active && !isAdminSession(session)) {
       return errorResponse('Vidéo non trouvée', 404);
     }
 
@@ -116,10 +117,8 @@ export async function PUT(
   { params }: RouteParams
 ): Promise<NextResponse<ApiResponse<IVideo>>> {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) {
-      return errorResponse('Non autorisé', 401);
-    }
+    const auth = await requireAdmin();
+    if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;
 
@@ -181,15 +180,8 @@ export async function DELETE(
   { params }: RouteParams
 ): Promise<NextResponse<ApiResponse>> {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) {
-      return errorResponse('Non autorisé', 401);
-    }
-
-    // Vérifier le rôle admin (optionnel)
-    // if (session.user.role !== 'admin') {
-    //   return errorResponse('Droits insuffisants', 403);
-    // }
+    const auth = await requireAdmin();
+    if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;
 

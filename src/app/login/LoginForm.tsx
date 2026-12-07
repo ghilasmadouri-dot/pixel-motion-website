@@ -18,7 +18,12 @@ export default function LoginForm() {
   const [error, setError] = useState<string | null>(null);
 
   // Récupérer l'URL de callback
-  const callbackUrl = searchParams.get('callbackUrl') || '/admin';
+  // N'accepter qu'un chemin interne au site (évite les redirections vers un site externe)
+  const requestedCallback = searchParams.get('callbackUrl');
+  const callbackUrl =
+    requestedCallback && requestedCallback.startsWith('/') && !requestedCallback.startsWith('//')
+      ? requestedCallback
+      : '/admin';
   const errorParam = searchParams.get('error');
 
   // Rediriger si déjà connecté - dans un useEffect

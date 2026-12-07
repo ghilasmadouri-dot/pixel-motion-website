@@ -50,8 +50,11 @@ export const authOptions: NextAuthOptions = {
         },
       },
       async authorize(credentials) {
+        // Même message quel que soit le problème : on ne révèle pas si l'email existe
+        const INVALID = 'Email ou mot de passe incorrect';
+
         if (!credentials?.email || !credentials?.password) {
-          throw new Error('Email et mot de passe requis');
+          throw new Error(INVALID);
         }
 
         try {
@@ -60,8 +63,9 @@ export const authOptions: NextAuthOptions = {
           // Rechercher l'utilisateur AVEC le password
           const user = await UserModel.findByEmail(credentials.email);
 
-          if (!user) {
-            throw new Error('Aucun compte trouvé avec cet email');
+          // Compte inexistant ou désactivé
+          if (!user || user.isActive === false) {
+            throw new Error(INVALID);
           }
 
           // Vérifier le mot de passe
@@ -71,7 +75,7 @@ export const authOptions: NextAuthOptions = {
           );
 
           if (!isPasswordValid) {
-            throw new Error('Mot de passe incorrect');
+            throw new Error(INVALID);
           }
 
           // Retourner les informations utilisateur
