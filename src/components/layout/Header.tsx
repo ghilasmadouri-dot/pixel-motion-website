@@ -10,7 +10,6 @@ const navigation = [
   { name: 'Accueil', href: '/' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'C.V.', href: '/cv' },
-  { name: 'Blog', href: '/blog' },
   { name: 'Contact', href: '/contact' },
   { name: 'A propos', href: '/about' },
 ]

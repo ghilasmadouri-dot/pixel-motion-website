@@ -8,7 +8,6 @@ import ScrollToTopButton from '@/components/ui/ScrollToTopButton';
 const footerNavigation = {
   main: [
     { name: 'À propos', href: '/about' },
-    { name: 'Blog', href: '/blog' },
   ],
 }
 

@@ -5,7 +5,6 @@ import Header from '@/components/layout/Header';
 import { ReadingProgressBar } from '@/components/ui/ReadingProgressBar';
 import { AnimatedSection } from '@/components/animation/AnimatedSection';
 import HeroSection from '@/components/sections/HeroSection';
-import BlogSection from '@/components/sections/BlogSection';
 import Footer from '@/components/layout/Footer';
 
 // Nouveaux effets
@@ -42,10 +41,6 @@ export default function Home(): JSX.Element {
         
         <AnimatedSection animation="slide" direction="down" className="my-8">
           <HeroSection />
-        </AnimatedSection>
-        
-        <AnimatedSection animation="flip" direction="right" delay={0.1} className="my-8">
-          <BlogSection />
         </AnimatedSection>
         
         <AnimatedSection animation="bounce" direction="up" delay={0.2} className="my-8">
