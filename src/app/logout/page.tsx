@@ -40,18 +40,18 @@ export default function LogoutPage() {
   // Affichage après déconnexion
   if (isLoggedOut) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-surface-muted px-4">
         <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-6">
-            <CheckCircle className="h-8 w-8 text-green-600" />
+          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-brand-soft mb-6">
+            <CheckCircle className="h-8 w-8 text-brand" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl font-bold text-fg mb-2">
             Déconnexion réussie
           </h1>
-          <p className="text-gray-600 mb-6">
+          <p className="text-fg-muted mb-6">
             Vous avez été déconnecté avec succès.
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-fg-subtle">
             Redirection vers l'accueil...
           </p>
         </div>
@@ -61,19 +61,19 @@ export default function LogoutPage() {
 
   // Affichage de la page de confirmation
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-surface-muted px-4">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
+        <div className="bg-surface rounded-2xl shadow-lg p-8 text-center">
           {/* Icône */}
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-orange-100 mb-6">
-            <LogOut className="h-8 w-8 text-orange-600" />
+          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-accent-soft mb-6">
+            <LogOut className="h-8 w-8 text-accent" />
           </div>
 
           {/* Titre */}
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl font-bold text-fg mb-2">
             Déconnexion
           </h1>
-          <p className="text-gray-600 mb-8">
+          <p className="text-fg-muted mb-8">
             Êtes-vous sûr de vouloir vous déconnecter ?
           </p>
 
@@ -81,7 +81,7 @@ export default function LogoutPage() {
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
               href="/admin"
-              className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors text-center"
+              className="flex-1 rounded-lg border border-line bg-surface px-4 py-3 text-sm font-semibold text-fg-muted hover:bg-surface-muted transition-colors text-center"
             >
               Annuler
             </Link>
@@ -109,7 +109,7 @@ export default function LogoutPage() {
         <div className="mt-6 text-center">
           <Link 
             href="/" 
-            className="text-sm text-gray-600 hover:text-green-600 transition-colors"
+            className="text-sm text-fg-muted hover:text-brand-hover transition-colors"
           >
             ← Retour au site
           </Link>

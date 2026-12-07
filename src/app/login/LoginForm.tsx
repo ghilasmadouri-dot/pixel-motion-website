@@ -59,8 +59,8 @@ export default function LoginForm() {
   // Afficher un loader pendant la vérification de session ou la redirection
   if (status === 'loading' || status === 'authenticated') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="h-8 w-8 animate-spin text-green-600" />
+      <div className="min-h-screen flex items-center justify-center bg-surface-muted">
+        <Loader2 className="h-8 w-8 animate-spin text-brand" />
       </div>
     );
   }
@@ -68,9 +68,9 @@ export default function LoginForm() {
   return (
     <div className="min-h-screen flex">
       {/* Panneau gauche - SANS IMAGE */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-green-600 to-green-800">
+      <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-brand to-brand-strong">
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center text-white p-8">
+          <div className="text-center text-on-brand p-8">
             <h1 className="text-4xl font-bold mb-4">Pixel Motion</h1>
             <p className="text-xl opacity-90">
               Espace d'administration
@@ -80,23 +80,23 @@ export default function LoginForm() {
       </div>
 
       {/* Panneau droit - Formulaire */}
-      <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-gray-50">
+      <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-surface-muted">
         <div className="w-full max-w-md space-y-8">
           {/* Logo mobile */}
           <div className="text-center lg:hidden">
             <Link href="/" className="inline-block">
-              <span className="text-3xl font-bold text-green-600">
-                Pixel Motion<span className="text-orange-400">.</span>
+              <span className="text-3xl font-bold text-brand">
+                Pixel Motion<span className="text-accent">.</span>
               </span>
             </Link>
           </div>
 
           {/* En-tête */}
           <div className="text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-gray-900">
+            <h2 className="text-3xl font-bold tracking-tight text-fg">
               Connexion
             </h2>
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-sm text-fg-muted">
               Accédez à votre espace d'administration
             </p>
           </div>
@@ -120,7 +120,7 @@ export default function LoginForm() {
             <div>
               <label 
                 htmlFor="email" 
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-fg-muted"
               >
                 Adresse email
               </label>
@@ -133,7 +133,7 @@ export default function LoginForm() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full rounded-lg border-0 px-4 py-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-green-600 sm:text-sm"
+                  className="block w-full rounded-lg border-0 px-4 py-3 text-fg shadow-sm ring-1 ring-inset ring-line placeholder:text-fg-subtle focus:ring-2 focus:ring-inset focus:ring-brand sm:text-sm"
                   placeholder="votre@email.com"
                 />
               </div>
@@ -143,7 +143,7 @@ export default function LoginForm() {
             <div>
               <label 
                 htmlFor="password" 
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-fg-muted"
               >
                 Mot de passe
               </label>
@@ -156,13 +156,13 @@ export default function LoginForm() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full rounded-lg border-0 px-4 py-3 pr-12 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-green-600 sm:text-sm"
+                  className="block w-full rounded-lg border-0 px-4 py-3 pr-12 text-fg shadow-sm ring-1 ring-inset ring-line placeholder:text-fg-subtle focus:ring-2 focus:ring-inset focus:ring-brand sm:text-sm"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-fg-subtle hover:text-fg-muted"
                   aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 >
                   {showPassword ? (
@@ -186,7 +186,7 @@ export default function LoginForm() {
             <button
               type="submit"
               disabled={isLoading}
-              className="flex w-full justify-center items-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 disabled:opacity-70 disabled:cursor-not-allowed transition-colors"
+              className="flex w-full justify-center items-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand shadow-sm hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-70 disabled:cursor-not-allowed transition-colors"
             >
               {isLoading ? (
                 <>
@@ -203,7 +203,7 @@ export default function LoginForm() {
           <div className="text-center">
             <Link 
               href="/" 
-              className="text-sm text-gray-600 hover:text-green-600 transition-colors"
+              className="text-sm text-fg-muted hover:text-brand-hover transition-colors"
             >
               ← Retour au site
             </Link>

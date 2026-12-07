@@ -66,15 +66,15 @@ export default function AboutPage() {
                 <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-2 lg:items-center">
                   {/* Texte */}
                   <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-green-800 sm:text-3xl">
+                    <h1 className="text-3xl font-bold tracking-tight text-brand-strong sm:text-3xl">
                       À propos de Pixel Motion
                     </h1>
-                    <p className="mt-6 text-lg leading-8 text-gray-600">
+                    <p className="mt-6 text-lg leading-8 text-fg-muted">
                       Passionné par l'image et le mouvement, je crée des vidéos qui racontent 
                       des histoires et captivent les audiences. Chaque projet est une nouvelle 
                       aventure créative où je mets tout mon savoir-faire au service de votre vision.
                     </p>
-                    <p className="mt-4 text-lg leading-8 text-gray-600">
+                    <p className="mt-4 text-lg leading-8 text-fg-muted">
                       Basé en Île-de-France, je travaille avec des clients de toute la France 
                       et à l'international pour des projets variés : vidéos corporate, 
                       événementielles, motion design, effets spéciaux et bien plus encore.
@@ -83,13 +83,13 @@ export default function AboutPage() {
                     <div className="mt-10 flex gap-x-6">
                       <a
                         href="mailto:madourighilas0@gmail.com"
-                        className="rounded-lg bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-green-500 transition-colors"
+                        className="rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-on-brand shadow-sm hover:bg-brand-hover transition-colors"
                       >
                         Me contacter
                       </a>
                       <Link
                         href="/portfolio"
-                        className="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors"
+                        className="rounded-lg bg-surface px-6 py-3 text-sm font-semibold text-fg shadow-sm ring-1 ring-inset ring-line hover:bg-surface-muted transition-colors"
                       >
                         Voir mes réalisations
                       </Link>
@@ -109,7 +109,7 @@ export default function AboutPage() {
                         />
                       </div>
                       {/* Décoration */}
-                      <div className="absolute -bottom-4 -right-4 h-[480px] w-72 rounded-2xl bg-green-600/20 -z-10" />
+                      <div className="absolute -bottom-4 -right-4 h-[480px] w-72 rounded-2xl bg-brand/20 -z-10" />
                     </div>
                   </div>
                 </div>
@@ -118,27 +118,27 @@ export default function AboutPage() {
           </section>
 
           {/* Compétences */}
-          <section className="py-16 bg-gray-50">
+          <section className="py-16 bg-surface-muted">
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
               <div className="mx-auto max-w-2xl lg:mx-0">
-                <h2 className="text-3xl font-bold tracking-tight text-green-800 sm:text-4xl">
+                <h2 className="text-3xl font-bold tracking-tight text-brand-strong sm:text-4xl">
                   Mes compétences
                 </h2>
-                <p className="mt-4 text-lg text-gray-600">
+                <p className="mt-4 text-lg text-fg-muted">
                   Maîtrise des outils professionnels de l'industrie audiovisuelle.
                 </p>
               </div>
               
               <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {skills.map((skill) => (
-                  <div key={skill.name} className="bg-white rounded-xl p-6 shadow-sm">
+                  <div key={skill.name} className="bg-surface rounded-xl p-6 shadow-sm">
                     <div className="flex justify-between items-center mb-2">
-                      <h3 className="font-semibold text-gray-900">{skill.name}</h3>
-                      <span className="text-sm text-green-600 font-medium">{skill.level}%</span>
+                      <h3 className="font-semibold text-fg">{skill.name}</h3>
+                      <span className="text-sm text-brand font-medium">{skill.level}%</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="w-full bg-line rounded-full h-2">
                       <div 
-                        className="bg-green-600 h-2 rounded-full transition-all duration-500"
+                        className="bg-brand h-2 rounded-full transition-all duration-500"
                         style={{ width: `${skill.level}%` }}
                       />
                     </div>
@@ -152,17 +152,17 @@ export default function AboutPage() {
           <section className="py-16 sm:py-24">
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
               <div className="mx-auto max-w-2xl lg:mx-0">
-                <h2 className="text-3xl font-bold tracking-tight text-green-800 sm:text-4xl">
+                <h2 className="text-3xl font-bold tracking-tight text-brand-strong sm:text-4xl">
                   Mon parcours
                 </h2>
-                <p className="mt-4 text-lg text-gray-600">
+                <p className="mt-4 text-lg text-fg-muted">
                   Les étapes clés de mon aventure créative.
                 </p>
               </div>
               
               <div className="mt-12 relative">
                 {/* Ligne verticale */}
-                <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-green-200 lg:left-1/2 lg:-translate-x-1/2" />
+                <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-brand/30 lg:left-1/2 lg:-translate-x-1/2" />
                 
                 <div className="space-y-12">
                   {timeline.map((item, index) => (
@@ -173,15 +173,15 @@ export default function AboutPage() {
                       }`}
                     >
                       {/* Point sur la timeline */}
-                      <div className="absolute left-4 w-3 h-3 bg-green-600 rounded-full -translate-x-1/2 mt-2 lg:left-1/2" />
+                      <div className="absolute left-4 w-3 h-3 bg-brand rounded-full -translate-x-1/2 mt-2 lg:left-1/2" />
                       
                       {/* Contenu */}
                       <div className={`flex-1 ml-10 lg:ml-0 ${index % 2 === 0 ? 'lg:text-right lg:pr-12' : 'lg:pl-12'}`}>
-                        <span className="inline-block px-3 py-1 text-sm font-semibold text-green-700 bg-green-100 rounded-full mb-2">
+                        <span className="inline-block px-3 py-1 text-sm font-semibold text-brand-soft-fg bg-brand-soft rounded-full mb-2">
                           {item.year}
                         </span>
-                        <h3 className="text-xl font-semibold text-gray-900">{item.title}</h3>
-                        <p className="mt-2 text-gray-600">{item.description}</p>
+                        <h3 className="text-xl font-semibold text-fg">{item.title}</h3>
+                        <p className="mt-2 text-fg-muted">{item.description}</p>
                       </div>
                       
                       {/* Spacer pour l'alignement */}
@@ -194,19 +194,19 @@ export default function AboutPage() {
           </section>
 
           {/* CTA */}
-          <section className="py-16 bg-green-600">
+          <section className="py-16 bg-brand">
             <div className="mx-auto max-w-7xl px-6 lg:px-8 text-center">
-              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight text-on-brand sm:text-4xl">
                 Prêt à donner vie à votre projet ?
               </h2>
-              <p className="mt-4 text-lg text-green-100 max-w-2xl mx-auto">
+              <p className="mt-4 text-lg text-on-brand/80 max-w-2xl mx-auto">
                 Contactez-moi pour discuter de votre projet vidéo. 
                 Devis gratuit et personnalisé.
               </p>
               <div className="mt-8">
                 <a
                   href="mailto:madourighilas0@gmail.com"
-                  className="inline-flex items-center rounded-lg bg-white px-8 py-4 text-base font-semibold text-green-600 shadow-sm hover:bg-green-50 transition-colors"
+                  className="inline-flex items-center rounded-lg bg-surface px-8 py-4 text-base font-semibold text-brand shadow-sm hover:bg-brand-soft transition-colors"
                 >
                   Démarrer un projet
                   <span className="ml-2">→</span>

@@ -5,6 +5,7 @@ import { Inter } from 'next/font/google'
 import CookieConsentBanner from '../components/ui/CookieConsentBanner';
 import "./globals.css";
 import NextAuthSessionProvider from './AuthProvider'
+import { themeInitScript } from '@/lib/theme'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -31,8 +32,12 @@ export default function RootLayout({
   children: React.ReactNode 
 }) {
   return (
-    <html lang="fr" className="bg-gray-50">
-      <body className={inter.className}>
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        {/* Applique le thème jour/nuit avant l'affichage pour éviter un flash */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className={`${inter.className} bg-canvas text-fg`}>
         <NextAuthSessionProvider>
           {children}
           <CookieConsentBanner />

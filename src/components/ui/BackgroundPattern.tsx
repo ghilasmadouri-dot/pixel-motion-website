@@ -22,9 +22,9 @@ const BackgroundPattern = memo(function BackgroundPattern({
   className = '',
   showBlur = true,
   blurColors = {
-    from: 'from-green-200',
-    via: 'via-orange-200',
-    to: 'to-green-300',
+    from: 'from-brand/40',
+    via: 'via-accent/30',
+    to: 'to-brand/50',
   },
 }: BackgroundPatternProps) {
   return (
@@ -32,7 +32,7 @@ const BackgroundPattern = memo(function BackgroundPattern({
       {/* Pattern de grille */}
       <svg
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-full w-full stroke-gray-200 [mask-image:radial-gradient(32rem_32rem_at_center,white,transparent)]"
+        className="absolute inset-x-0 top-0 h-full w-full stroke-line [mask-image:radial-gradient(32rem_32rem_at_center,white,transparent)]"
       >
         <defs>
           <pattern
@@ -46,7 +46,7 @@ const BackgroundPattern = memo(function BackgroundPattern({
             <path d="M.5 200V.5H200" fill="none" />
           </pattern>
         </defs>
-        <svg x="50%" y={-1} className="overflow-visible fill-gray-50">
+        <svg x="50%" y={-1} className="overflow-visible fill-surface-muted">
           <path
             d="M-200 0h201v201h-201Z M600 0h201v201h-201Z M-400 600h201v201h-201Z M200 800h201v201h-201Z"
             strokeWidth={0}

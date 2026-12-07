@@ -3,25 +3,51 @@
 @tailwind utilities;
 
 /* ========================================
-   Variables CSS personnalisées
+   Charte graphique Pixel Motion
+   ----------------------------------------
+   Deux palettes : jour (par défaut) et nuit (classe .dark sur <html>).
+   Valeurs au format "R G B" pour permettre l'opacité Tailwind (bg-brand/20).
+   Utilisation dans le code : bg-canvas, bg-surface, text-fg, text-brand-strong,
+   text-accent... (voir tailwind.config.ts).
+
+   Rôle              Jour       Nuit
+   canvas            #FAFAF9    #0C0F0D   fond de page
+   surface           #FFFFFF    #151A17   cartes, menu, pied de page
+   surface-muted     #F3F4F1    #1C231F   sections alternées
+   line              #E3E5E0    #2A332E   bordures
+   fg                #1C1F1D    #ECEFEC   texte principal
+   fg-muted          #4F5752    #A9B2AC   texte secondaire
+   fg-subtle         #6F7872    #7F8983   légendes
+   brand             #15803D    #22C55E   vert : boutons, liens
+   brand-hover       #166534    #4ADE80
+   brand-strong      #166534    #4ADE80   vert : titres
+   brand-soft        #DCFCE7    #14301F   fond des badges
+   brand-soft-fg     #15803D    #86EFAC   texte des badges
+   on-brand          #FFFFFF    #052E16   texte sur fond vert
+   accent            #C2410C    #FB923C   orange : sous-titres, puces
+   accent-soft       #FFEDD5    #33200F   fond teinté orange
    ======================================== */
 :root {
-  /* Couleurs principales GAIA */
-  --color-primary: #16a34a;
-  --color-primary-light: #22c55e;
-  --color-primary-dark: #15803d;
+  --c-canvas: 250 250 249;
+  --c-surface: 255 255 255;
+  --c-surface-muted: 243 244 241;
+  --c-line: 227 229 224;
+  --c-fg: 28 31 29;
+  --c-fg-muted: 79 87 82;
+  --c-fg-subtle: 111 120 114;
+  --c-brand: 21 128 61;
+  --c-brand-hover: 22 101 52;
+  --c-brand-strong: 22 101 52;
+  --c-brand-soft: 220 252 231;
+  --c-brand-soft-fg: 21 128 61;
+  --c-on-brand: 255 255 255;
+  --c-accent: 194 65 12;
+  --c-accent-soft: 255 237 213;
 
-  --color-accent: #f59e0b;
-  --color-accent-light: #fbbf24;
-  --color-accent-dark: #d97706;
-
-  /* Couleurs de fond */
-  --background: #fafafa;
-  /* ← Gris très léger au lieu de #ffffff */
-  --foreground: #171717;
-  --text-primary: #1f2937;
-  --text-secondary: #4b5563;
-  --text-muted: #9ca3af;
+  /* Barre de défilement */
+  --scrollbar-track: #f1f3ef;
+  --scrollbar-thumb: #a3aca5;
+  --scrollbar-thumb-hover: #6f7872;
 
   /* Hauteur du header */
   --header-height: 80px;
@@ -30,17 +56,32 @@
   --transition-fast: 150ms;
   --transition-base: 200ms;
   --transition-slow: 300ms;
+
+  color-scheme: light;
 }
 
-/* Mode sombre (préparé pour une future implémentation) */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --text-primary: #f3f4f6;
-    --text-secondary: #d1d5db;
-    --text-muted: #6b7280;
-  }
+.dark {
+  --c-canvas: 12 15 13;
+  --c-surface: 21 26 23;
+  --c-surface-muted: 28 35 31;
+  --c-line: 42 51 46;
+  --c-fg: 236 239 236;
+  --c-fg-muted: 169 178 172;
+  --c-fg-subtle: 127 137 131;
+  --c-brand: 34 197 94;
+  --c-brand-hover: 74 222 128;
+  --c-brand-strong: 74 222 128;
+  --c-brand-soft: 20 48 31;
+  --c-brand-soft-fg: 134 239 172;
+  --c-on-brand: 5 46 22;
+  --c-accent: 251 146 60;
+  --c-accent-soft: 51 32 15;
+
+  --scrollbar-track: #151a17;
+  --scrollbar-thumb: #3a453f;
+  --scrollbar-thumb-hover: #55625a;
+
+  color-scheme: dark;
 }
 
 /* ========================================
@@ -48,16 +89,23 @@
    ======================================== */
 html {
   scroll-behavior: smooth;
-  background-color: #fafafa !important;
-  /* ← Gris très léger */
+  background-color: rgb(var(--c-canvas));
 }
 
 body {
-  color: var(--text-primary);
+  color: rgb(var(--c-fg));
   background: transparent;
   font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Transition douce lors du changement de thème (pas au premier affichage) */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease, fill 250ms ease, stroke 250ms ease !important;
 }
 
 /* Scrollbar personnalisée */
@@ -67,113 +115,113 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #94a3b8;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: var(--scrollbar-thumb-hover);
 }
 
 /* ========================================
    Classes utilitaires personnalisées
    ======================================== */
 @layer components {
-  /* Container GAIA */
-  .gaia-container {
+  /* Conteneur */
+  .pm-container {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
   
   /* Titres */
-  .gaia-title {
-    @apply text-4xl font-bold tracking-tight text-green-800;
+  .pm-title {
+    @apply text-4xl font-bold tracking-tight text-brand-strong;
   }
   
-  .gaia-subtitle {
-    @apply text-2xl font-semibold text-green-700;
+  .pm-subtitle {
+    @apply text-2xl font-semibold text-brand-strong;
   }
   
   /* Texte */
-  .gaia-text {
-    @apply text-base text-gray-600 leading-relaxed;
+  .pm-text {
+    @apply text-base text-fg-muted leading-relaxed;
   }
   
-  .gaia-text-large {
-    @apply text-lg text-gray-600 leading-relaxed;
+  .pm-text-large {
+    @apply text-lg text-fg-muted leading-relaxed;
   }
   
   /* Boutons */
-  .gaia-btn-primary {
+  .pm-btn-primary {
     @apply inline-flex items-center justify-center px-6 py-3 
-           bg-green-600 text-white font-semibold rounded-lg
-           shadow-sm hover:bg-green-500 
+           bg-brand text-on-brand font-semibold rounded-lg
+           shadow-sm hover:bg-brand-hover 
            focus-visible:outline focus-visible:outline-2 
-           focus-visible:outline-offset-2 focus-visible:outline-green-600
+           focus-visible:outline-offset-2 focus-visible:outline-brand
            transition-colors duration-200;
   }
   
-  .gaia-btn-secondary {
+  .pm-btn-secondary {
     @apply inline-flex items-center justify-center px-6 py-3 
-           bg-white text-gray-900 font-semibold rounded-lg
-           shadow-sm ring-1 ring-inset ring-gray-300 
-           hover:bg-gray-50 transition-colors duration-200;
+           bg-surface text-fg font-semibold rounded-lg
+           shadow-sm ring-1 ring-inset ring-line 
+           hover:bg-surface-muted transition-colors duration-200;
   }
   
-  .gaia-btn-accent {
+  .pm-btn-accent {
     @apply inline-flex items-center justify-center px-6 py-3 
-           bg-orange-400 text-white font-semibold rounded-lg
-           shadow-sm hover:bg-orange-500 
+           bg-accent text-on-brand font-semibold rounded-lg
+           shadow-sm hover:bg-accent/90 
            transition-colors duration-200;
   }
   
   /* Cards */
-  .gaia-card {
-    @apply bg-white rounded-2xl shadow-lg overflow-hidden 
-           border border-gray-100 transition-shadow duration-300
+  .pm-card {
+    @apply bg-surface rounded-2xl shadow-lg overflow-hidden 
+           border border-line transition-shadow duration-300
            hover:shadow-xl;
   }
   
   /* Inputs */
-  .gaia-input {
+  .pm-input {
     @apply block w-full rounded-lg border-0 px-4 py-3 
-           text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 
-           placeholder:text-gray-400 
-           focus:ring-2 focus:ring-inset focus:ring-green-600 
+           text-fg shadow-sm ring-1 ring-inset ring-line 
+           placeholder:text-fg-subtle 
+           focus:ring-2 focus:ring-inset focus:ring-brand 
            transition-shadow duration-200;
   }
   
   /* Badge */
-  .gaia-badge {
+  .pm-badge {
     @apply inline-flex items-center px-3 py-1 
            text-xs font-semibold rounded-full;
   }
   
-  .gaia-badge-green {
-    @apply gaia-badge bg-green-100 text-green-700;
+  .pm-badge-green {
+    @apply pm-badge bg-brand-soft text-brand-strong;
   }
   
-  .gaia-badge-orange {
-    @apply gaia-badge bg-orange-100 text-orange-700;
+  .pm-badge-orange {
+    @apply pm-badge bg-accent-soft text-accent;
   }
   
   /* Liens */
-  .gaia-link {
-    @apply text-green-600 hover:text-green-500 
+  .pm-link {
+    @apply text-brand hover:text-brand-hover 
            underline underline-offset-4 transition-colors;
   }
   
   /* Section spacing */
-  .gaia-section {
+  .pm-section {
     @apply py-16 sm:py-24;
   }
   
   /* Gradient animé (optionnel) */
   .bg-animated-gradient {
-    @apply bg-gradient-to-br from-gray-50 via-green-50 to-orange-50 
+    @apply bg-gradient-to-br from-canvas via-brand-soft to-accent-soft 
            bg-[length:300%_300%];
     animation: gradientShift 18s ease infinite;
   }
@@ -269,7 +317,7 @@ body {
 @layer utilities {
   .focus-ring {
     @apply focus:outline-none focus-visible:ring-2 
-           focus-visible:ring-green-600 focus-visible:ring-offset-2;
+           focus-visible:ring-brand focus-visible:ring-offset-2;
   }
 }
 
@@ -292,8 +340,8 @@ body {
 /* Skip link pour navigation clavier */
 .skip-link {
   @apply sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 
-         focus:z-50 focus:px-4 focus:py-2 focus:bg-green-600 
-         focus:text-white focus:rounded-lg;
+         focus:z-50 focus:px-4 focus:py-2 focus:bg-brand 
+         focus:text-on-brand focus:rounded-lg;
 }
 
 /* ========================================

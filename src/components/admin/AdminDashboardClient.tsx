@@ -63,7 +63,7 @@ export default function AdminDashboardClient() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600" />
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand" />
       </div>
     );
   }
@@ -71,7 +71,7 @@ export default function AdminDashboardClient() {
   if (!stats) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-500">Impossible de charger les statistiques</p>
+        <p className="text-fg-subtle">Impossible de charger les statistiques</p>
       </div>
     );
   }
@@ -103,7 +103,7 @@ export default function AdminDashboardClient() {
       title: 'Total Vues',
       value: stats.videos.totalViews.toLocaleString(),
       icon: Eye,
-      color: 'bg-green-500',
+      color: 'bg-green-600',
       link: '/admin/portfolio',
     },
   ];
@@ -135,23 +135,23 @@ export default function AdminDashboardClient() {
             <Link
               key={card.title}
               href={card.link}
-              className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow"
+              className="bg-surface rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow"
             >
               <div className="flex items-center justify-between mb-4">
                 <div className={`p-3 rounded-lg ${card.color}`}>
                   <Icon className="h-6 w-6 text-white" />
                 </div>
-                <TrendingUp className="h-5 w-5 text-green-500" />
+                <TrendingUp className="h-5 w-5 text-brand" />
               </div>
-              <h3 className="text-sm font-medium text-gray-600 mb-1">{card.title}</h3>
-              <p className="text-3xl font-bold text-gray-900">{card.value}</p>
+              <h3 className="text-sm font-medium text-fg-muted mb-1">{card.title}</h3>
+              <p className="text-3xl font-bold text-fg">{card.value}</p>
               {card.details && (
-                <div className="mt-4 pt-4 border-t border-gray-100">
+                <div className="mt-4 pt-4 border-t border-line">
                   <div className="flex justify-between text-sm">
                     {card.details.map((detail) => (
                       <div key={detail.label}>
-                        <span className="text-gray-500">{detail.label}: </span>
-                        <span className="font-medium text-gray-900">{detail.value}</span>
+                        <span className="text-fg-subtle">{detail.label}: </span>
+                        <span className="font-medium text-fg">{detail.value}</span>
                       </div>
                     ))}
                   </div>
@@ -165,10 +165,10 @@ export default function AdminDashboardClient() {
       {/* Top catégories et activité récente */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
         {/* Top catégories */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="bg-surface rounded-lg shadow-sm p-6">
           <div className="flex items-center gap-3 mb-6">
-            <BarChart3 className="h-6 w-6 text-purple-600" />
-            <h2 className="text-lg font-semibold text-gray-900">
+            <BarChart3 className="h-6 w-6 text-purple-600 dark:text-purple-300" />
+            <h2 className="text-lg font-semibold text-fg">
               Top 5 catégories populaires
             </h2>
           </div>
@@ -185,15 +185,15 @@ export default function AdminDashboardClient() {
                           className="w-3 h-3 rounded-full"
                           style={{ backgroundColor: category.color || '#10b981' }}
                         />
-                        <span className="text-sm font-medium text-gray-700">
+                        <span className="text-sm font-medium text-fg-muted">
                           {category.name}
                         </span>
                       </div>
-                      <span className="text-sm text-gray-500">
+                      <span className="text-sm text-fg-subtle">
                         {category.count} {category.count > 1 ? 'vidéos' : 'vidéo'}
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="w-full bg-line rounded-full h-2">
                       <div
                         className="h-2 rounded-full transition-all"
                         style={{
@@ -206,7 +206,7 @@ export default function AdminDashboardClient() {
                 );
               })
             ) : (
-              <p className="text-sm text-gray-500 text-center py-8">
+              <p className="text-sm text-fg-subtle text-center py-8">
                 Aucune catégorie utilisée pour le moment
               </p>
             )}
@@ -214,10 +214,10 @@ export default function AdminDashboardClient() {
         </div>
 
         {/* Activité récente */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="bg-surface rounded-lg shadow-sm p-6">
           <div className="flex items-center gap-3 mb-6">
-            <Activity className="h-6 w-6 text-blue-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Activité récente</h2>
+            <Activity className="h-6 w-6 text-blue-600 dark:text-blue-300" />
+            <h2 className="text-lg font-semibold text-fg">Activité récente</h2>
           </div>
           <div className="space-y-4">
             {stats.recentActivity.length > 0 ? (
@@ -227,8 +227,8 @@ export default function AdminDashboardClient() {
                   category: Tag,
                 };
                 const colors = {
-                  video: 'text-blue-600 bg-blue-50',
-                  category: 'text-purple-600 bg-purple-50',
+                  video: 'text-blue-600 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/15',
+                  category: 'text-purple-600 dark:text-purple-300 bg-purple-50 dark:bg-purple-500/15',
                 };
                 const Icon = icons[activity.type];
                 const colorClass = colors[activity.type];
@@ -239,10 +239,10 @@ export default function AdminDashboardClient() {
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-gray-900 font-medium truncate">
+                      <p className="text-sm text-fg font-medium truncate">
                         {activity.title}
                       </p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-xs text-fg-subtle mt-1">
                         {activity.action === 'created' ? 'Créé' : 'Modifié'} le{' '}
                         {new Date(activity.date).toLocaleDateString('fr-FR', {
                           day: 'numeric',
@@ -256,7 +256,7 @@ export default function AdminDashboardClient() {
                 );
               })
             ) : (
-              <p className="text-sm text-gray-500 text-center py-8">
+              <p className="text-sm text-fg-subtle text-center py-8">
                 Aucune activité récente
               </p>
             )}
@@ -265,8 +265,8 @@ export default function AdminDashboardClient() {
       </div>
 
       {/* Actions rapides */}
-      <div className="bg-white rounded-lg shadow-sm p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-6">Actions rapides</h2>
+      <div className="bg-surface rounded-lg shadow-sm p-6">
+        <h2 className="text-lg font-semibold text-fg mb-6">Actions rapides</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {quickActions.map((action) => {
             const Icon = action.icon;

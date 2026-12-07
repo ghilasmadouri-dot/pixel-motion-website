@@ -43,7 +43,7 @@ export default function ScrollToTopButton({
           exit={{ opacity: 0, scale: 0.8, y: 20 }}
           transition={{ duration: 0.2 }}
           onClick={scrollToTop}
-          className="fixed bottom-8 right-8 z-50 p-3 rounded-full bg-green-600 text-white shadow-lg hover:bg-green-500 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors"
+          className="fixed bottom-8 right-8 z-50 p-3 rounded-full bg-brand text-on-brand shadow-lg hover:bg-brand-hover hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 transition-colors"
           aria-label="Remonter en haut de la page"
           title="Remonter en haut"
         >

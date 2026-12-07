@@ -99,7 +99,7 @@ const CV: NextPage = () => {
           {/* Background pattern */}
           <svg
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 -z-10 h-[64rem] w-full stroke-gray-200 [mask-image:radial-gradient(32rem_32rem_at_center,white,transparent)]"
+            className="absolute inset-x-0 top-0 -z-10 h-[64rem] w-full stroke-line [mask-image:radial-gradient(32rem_32rem_at_center,white,transparent)]"
           >
             <defs>
               <pattern
@@ -113,7 +113,7 @@ const CV: NextPage = () => {
                 <path d="M.5 200V.5H200" fill="none" />
               </pattern>
             </defs>
-            <svg x="50%" y={-1} className="overflow-visible fill-gray-50">
+            <svg x="50%" y={-1} className="overflow-visible fill-surface-muted">
               <path
                 d="M-200 0h201v201h-201Z M600 0h201v201h-201Z M-400 600h201v201h-201Z M200 800h201v201h-201Z"
                 strokeWidth={0}
@@ -142,32 +142,32 @@ const CV: NextPage = () => {
               <AnimatedSection animation="slide" direction="up">
                 <div className="mx-auto max-w-4xl lg:mx-0 lg:flex lg:items-center lg:gap-x-16">
                   <div className="lg:w-0 lg:flex-1">
-                    <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-pretty text-green-800 sm:text-7xl">
+                    <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-pretty text-brand-strong sm:text-7xl">
                       Ghilas Madouri
                     </h1>
-                    <p className="mt-8 text-2xl sm:text-3xl font-medium text-pretty text-orange-400">
+                    <p className="mt-8 text-2xl sm:text-3xl font-medium text-pretty text-accent">
                       Monteur Vidéo
                     </p>
-                    <p className="mt-6 text-base sm:text-lg/8 text-gray-600 max-w-2xl">
+                    <p className="mt-6 text-base sm:text-lg/8 text-fg-muted max-w-2xl">
                       Je recherche une alternance pour une durée de 1 an avec un rythme de 2 semaines en entreprise et 1 semaine à l'école.
                     </p>
                     
                     {/* Contact Info */}
                     <div className="mt-8 space-y-4">
-                      <div className="flex items-center text-gray-600">
-                        <span className="text-orange-400 mr-3">📞</span>
+                      <div className="flex items-center text-fg-muted">
+                        <span className="text-accent mr-3">📞</span>
                         <span className="font-medium">(+33) 07.66.53.40.14</span>
                       </div>
-                      <div className="flex items-center text-gray-600">
-                        <span className="text-orange-400 mr-3">✉️</span>
+                      <div className="flex items-center text-fg-muted">
+                        <span className="text-accent mr-3">✉️</span>
                         <span className="font-medium">madourighilas0@gmail.com</span>
                       </div>
-                      <div className="flex items-center text-gray-600">
-                        <span className="text-orange-400 mr-3">📍</span>
+                      <div className="flex items-center text-fg-muted">
+                        <span className="text-accent mr-3">📍</span>
                         <span className="font-medium">Mobilité Île de France</span>
                       </div>
-                      <div className="flex items-center text-gray-600">
-                        <span className="text-orange-400 mr-3">♿</span>
+                      <div className="flex items-center text-fg-muted">
+                        <span className="text-accent mr-3">♿</span>
                         <span className="font-medium">RQTH : Aménagement possible</span>
                       </div>
                     </div>
@@ -181,9 +181,9 @@ const CV: NextPage = () => {
                         src="/photos/ghilas_avatar.png"
                         width={256}
                         height={256}
-                        className="w-64 h-64 rounded-2xl object-cover border-4 border-green-200 shadow-lg hover:shadow-xl transition-all duration-300"
+                        className="w-64 h-64 rounded-2xl object-cover border-4 border-brand/30 shadow-lg hover:shadow-xl transition-all duration-300"
                       />
-                      <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-green-800/20 to-transparent"></div>
+                      <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-brand/20 to-transparent"></div>
                     </div>
                   </div>
                 </div>
@@ -196,7 +196,7 @@ const CV: NextPage = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <AnimatedSection animation="slide" direction="right" className="mb-20">
             <div className="mx-auto max-w-2xl lg:mx-0">
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-brand-strong sm:text-5xl">
                 Expériences Professionnelles
               </h2>
             </div>
@@ -204,21 +204,21 @@ const CV: NextPage = () => {
             <div className="mt-16 space-y-12">
               {experiences.map((exp, index) => (
                 <div key={index} className="relative">
-                  <div className="absolute left-0 top-0 w-1 h-full bg-gradient-to-b from-green-600 to-orange-400"></div>
+                  <div className="absolute left-0 top-0 w-1 h-full bg-gradient-to-b from-brand to-accent"></div>
                   <div className="pl-8">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
                       <div>
-                        <h3 className="text-xl font-semibold text-green-800">{exp.title}</h3>
-                        {exp.company && <p className="text-lg text-orange-400 font-medium">{exp.company}</p>}
+                        <h3 className="text-xl font-semibold text-brand-strong">{exp.title}</h3>
+                        {exp.company && <p className="text-lg text-accent font-medium">{exp.company}</p>}
                       </div>
-                      <span className="text-sm font-medium text-gray-500 bg-gray-100 px-3 py-1 rounded-full mt-2 sm:mt-0 w-fit">
+                      <span className="text-sm font-medium text-fg-subtle bg-surface-muted px-3 py-1 rounded-full mt-2 sm:mt-0 w-fit">
                         {exp.period}
                       </span>
                     </div>
                     <ul className="space-y-3">
                       {exp.tasks.map((task, taskIndex) => (
-                        <li key={taskIndex} className="text-gray-600 flex items-start">
-                          <span className="text-orange-400 mr-3 mt-1 flex-shrink-0">•</span>
+                        <li key={taskIndex} className="text-fg-muted flex items-start">
+                          <span className="text-accent mr-3 mt-1 flex-shrink-0">•</span>
                           <span>{task}</span>
                         </li>
                       ))}
@@ -234,7 +234,7 @@ const CV: NextPage = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-32">
           <AnimatedSection animation="zoom" direction="up" className="mb-20">
             <div className="mx-auto max-w-2xl lg:mx-0">
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-brand-strong sm:text-5xl">
                 Compétences
               </h2>
             </div>
@@ -242,8 +242,8 @@ const CV: NextPage = () => {
             <div className="mt-16 grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-3">
               {competences.map((comp, index) => (
                 <div key={index} className="group">
-                  <dt className="font-semibold text-green-800 text-lg mb-2">{comp.name}</dt>
-                  <dd className="text-gray-600 text-sm">{comp.details}</dd>
+                  <dt className="font-semibold text-brand-strong text-lg mb-2">{comp.name}</dt>
+                  <dd className="text-fg-muted text-sm">{comp.details}</dd>
                 </div>
               ))}
             </div>
@@ -254,7 +254,7 @@ const CV: NextPage = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-32">
           <AnimatedSection animation="slide" direction="left" className="mb-20">
             <div className="mx-auto max-w-2xl lg:mx-0">
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-brand-strong sm:text-5xl">
                 Formations
               </h2>
             </div>
@@ -262,15 +262,15 @@ const CV: NextPage = () => {
             <div className="mt-16 space-y-8">
               {formations.map((formation, index) => (
                 <div key={index} className="relative pl-8">
-                  <div className="absolute left-0 top-2 w-3 h-3 bg-orange-400 rounded-full"></div>
+                  <div className="absolute left-0 top-2 w-3 h-3 bg-accent rounded-full"></div>
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-green-800 mb-1">{formation.title}</h3>
-                      {formation.school && <p className="text-orange-400 font-medium mb-2">{formation.school}</p>}
-                      {formation.details && <p className="text-gray-600 text-sm">{formation.details}</p>}
+                      <h3 className="text-lg font-semibold text-brand-strong mb-1">{formation.title}</h3>
+                      {formation.school && <p className="text-accent font-medium mb-2">{formation.school}</p>}
+                      {formation.details && <p className="text-fg-muted text-sm">{formation.details}</p>}
                     </div>
                     {formation.period && (
-                      <span className="text-sm font-medium text-gray-500 bg-gray-100 px-3 py-1 rounded-full mt-2 sm:mt-0 w-fit">
+                      <span className="text-sm font-medium text-fg-subtle bg-surface-muted px-3 py-1 rounded-full mt-2 sm:mt-0 w-fit">
                         {formation.period}
                       </span>
                     )}
@@ -285,16 +285,16 @@ const CV: NextPage = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-32">
           <AnimatedSection animation="slide" direction="right" className="mb-20">
             <div className="mx-auto max-w-2xl lg:mx-0">
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-brand-strong sm:text-5xl">
                 Certifications
               </h2>
             </div>
             
             <div className="mt-16 space-y-8">
               {certifications.map((cert, index) => (
-                <div key={index} className="bg-gray-50 rounded-xl p-6 border border-gray-200">
-                  <h3 className="text-lg font-semibold text-green-800 mb-3">{cert.title}</h3>
-                  <p className="text-gray-600">{cert.details}</p>
+                <div key={index} className="bg-surface-muted rounded-xl p-6 border border-line">
+                  <h3 className="text-lg font-semibold text-brand-strong mb-3">{cert.title}</h3>
+                  <p className="text-fg-muted">{cert.details}</p>
                 </div>
               ))}
             </div>
@@ -305,18 +305,18 @@ const CV: NextPage = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-32">
           <AnimatedSection animation="zoom" className="mb-20">
             <div className="mx-auto max-w-2xl lg:mx-0">
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-brand-strong sm:text-5xl">
                 Langues
               </h2>
             </div>
             
             <div className="mt-16">
-              <div className="bg-gradient-to-r from-green-50 to-orange-50 rounded-xl p-8 border border-green-200">
+              <div className="bg-gradient-to-r from-brand-soft to-accent-soft rounded-xl p-8 border border-brand/30">
                 <div className="flex items-center">
                   <span className="text-3xl mr-4">🇫🇷</span>
                   <div>
-                    <h3 className="text-xl font-semibold text-green-800">Français</h3>
-                    <p className="text-orange-400 font-medium">Langue maternelle</p>
+                    <h3 className="text-xl font-semibold text-brand-strong">Français</h3>
+                    <p className="text-accent font-medium">Langue maternelle</p>
                   </div>
                 </div>
               </div>
@@ -329,23 +329,23 @@ const CV: NextPage = () => {
           <AnimatedSection animation="bounce" className="text-center">
             <div className="mx-auto max-w-2xl">
               <div className="text-5xl mb-8">📄</div>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-green-800 sm:text-5xl mb-6">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-pretty text-brand-strong sm:text-5xl mb-6">
                 Intéressé par mon profil ?
               </h2>
-              <p className="text-base sm:text-lg/8 text-gray-600 mb-10 max-w-2xl mx-auto">
+              <p className="text-base sm:text-lg/8 text-fg-muted mb-10 max-w-2xl mx-auto">
                 N'hésitez pas à me contacter pour discuter d'opportunités d'alternance ou de collaboration.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a 
                   href="mailto:madourighilas0@gmail.com"
-                  className="rounded-xl bg-green-800 px-8 py-4 text-lg font-semibold text-white shadow-lg hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 text-center"
+                  className="rounded-xl bg-brand px-8 py-4 text-lg font-semibold text-on-brand shadow-lg hover:bg-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand transition-all duration-300 hover:shadow-xl hover:-translate-y-1 text-center"
                 >
                   Me contacter 📞
                 </a>
                 <a 
                   href="/CV/CV_GHILAS_MADOURI.pdf"
                   download="CV_GHILAS_MADOURI.pdf"
-                  className="rounded-xl bg-green-800 px-8 py-4 text-lg font-semibold text-white shadow-lg hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 text-center"
+                  className="rounded-xl bg-brand px-8 py-4 text-lg font-semibold text-on-brand shadow-lg hover:bg-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand transition-all duration-300 hover:shadow-xl hover:-translate-y-1 text-center"
               >
                   Télécharger le CV 📥
               </a>

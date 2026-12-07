@@ -132,14 +132,14 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+        <div className="p-4 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-lg text-red-700 dark:text-red-300 text-sm">
           {error}
         </div>
       )}
 
       {/* URL YouTube */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-fg-muted mb-1">
           URL de la vidéo <span className="text-red-500">*</span>
         </label>
         <div className="relative">
@@ -149,17 +149,17 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
             value={formData.videoUrl}
             onChange={(e) => handleVideoUrlChange(e.target.value)}
             placeholder="https://www.youtube.com/watch?v=..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+            className="w-full pl-10 pr-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-brand bg-surface text-fg"
           />
         </div>
-        {youtubeId && <p className="mt-1 text-xs text-gray-500">ID YouTube détecté : {youtubeId}</p>}
+        {youtubeId && <p className="mt-1 text-xs text-fg-subtle">ID YouTube détecté : {youtubeId}</p>}
       </div>
 
       {/* Aperçu thumbnail */}
       {formData.thumbnailUrl && (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Aperçu</label>
-          <div className="relative aspect-video w-full max-w-md rounded-lg overflow-hidden bg-gray-100">
+          <label className="block text-sm font-medium text-fg-muted mb-1">Aperçu</label>
+          <div className="relative aspect-video w-full max-w-md rounded-lg overflow-hidden bg-surface-muted">
             <img
               src={formData.thumbnailUrl}
               alt="Thumbnail"
@@ -177,7 +177,7 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
 
       {/* Titre */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-fg-muted mb-1">
           Titre <span className="text-red-500">*</span>
         </label>
         <input
@@ -185,29 +185,29 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
           value={formData.title}
           onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
           placeholder="Titre de la vidéo"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+          className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-brand bg-surface text-fg"
         />
       </div>
 
       {/* Description */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+        <label className="block text-sm font-medium text-fg-muted mb-1">Description</label>
         <textarea
           value={formData.description}
           onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
           rows={4}
           placeholder="Description de la vidéo..."
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 resize-none"
+          className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-brand resize-none bg-surface text-fg"
         />
       </div>
 
       {/* Catégorie */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-fg-muted mb-1">
           Catégorie <span className="text-red-500">*</span>
         </label>
         {loadingCategories ? (
-          <div className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 flex items-center gap-2">
+          <div className="w-full px-4 py-2 border border-line rounded-lg bg-surface-muted text-fg-subtle flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" />
             Chargement des catégories...
           </div>
@@ -216,7 +216,7 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
             <select
               value={formData.category}
               onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-brand bg-surface text-fg"
               required
             >
               <option value="">Sélectionner une catégorie</option>
@@ -227,7 +227,7 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
               ))}
             </select>
             {categories.length === 0 && (
-              <p className="mt-1 text-xs text-orange-600">
+              <p className="mt-1 text-xs text-orange-600 dark:text-orange-300">
                 Aucune catégorie active. Veuillez en créer une dans la section Catégories.
               </p>
             )}
@@ -237,18 +237,18 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
 
       {/* Tags */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Tags</label>
+        <label className="block text-sm font-medium text-fg-muted mb-1">Tags</label>
         <input
           type="text"
           value={tagsInput}
           onChange={(e) => handleTagsChange(e.target.value)}
           placeholder="motion design, 3D, animation (séparés par des virgules)"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+          className="w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-brand bg-surface text-fg"
         />
         {formData.tags.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
             {formData.tags.map((tag, index) => (
-              <span key={index} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full">
+              <span key={index} className="px-2 py-0.5 bg-surface-muted text-fg-muted text-xs rounded-full">
                 {tag}
               </span>
             ))}
@@ -258,17 +258,17 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
 
       {/* Thumbnail personnalisée */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-fg-muted mb-1">
           URL de la miniature (optionnel)
         </label>
         <div className="relative">
-          <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-fg-subtle" />
           <input
             type="text"
             value={formData.thumbnailUrl}
             onChange={(e) => setFormData((prev) => ({ ...prev, thumbnailUrl: e.target.value }))}
             placeholder="URL de l'image (auto-généré si vide)"
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+            className="w-full pl-10 pr-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-brand bg-surface text-fg"
           />
         </div>
       </div>
@@ -280,26 +280,26 @@ export default function VideoForm({ video, onSubmit, onCancel }: VideoFormProps)
             type="checkbox"
             checked={formData.active}
             onChange={(e) => setFormData((prev) => ({ ...prev, active: e.target.checked }))}
-            className="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500"
+            className="h-4 w-4 rounded border-line text-brand focus:ring-brand"
           />
-          <span className="text-sm text-gray-700">Vidéo active (visible sur le site)</span>
+          <span className="text-sm text-fg-muted">Vidéo active (visible sur le site)</span>
         </label>
       </div>
 
       {/* Boutons */}
-      <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+      <div className="flex justify-end gap-3 pt-4 border-t border-line">
         <button
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50"
+          className="px-4 py-2 text-fg-muted bg-surface-muted hover:bg-line rounded-lg transition-colors disabled:opacity-50"
         >
           Annuler
         </button>
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-brand text-on-brand rounded-lg hover:bg-brand transition-colors disabled:opacity-50"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           {video ? 'Mettre à jour' : 'Créer'}

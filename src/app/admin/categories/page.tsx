@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 import { ArrowLeft } from 'lucide-react';
 import DataGrid, { Column } from '@/components/admin/DataGrid';
 import CategoryForm from '@/components/admin/CategoryForm';
@@ -47,7 +48,7 @@ export default function CategoriesPage() {
       sortable: true,
       width: '15%',
       render: (category) => (
-        <code className="text-xs bg-gray-100 px-2 py-1 rounded">{category.slug}</code>
+        <code className="text-xs bg-surface-muted px-2 py-1 rounded">{category.slug}</code>
       ),
     },
     {
@@ -55,7 +56,7 @@ export default function CategoriesPage() {
       label: 'Description',
       width: '25%',
       render: (category) => (
-        <span className="text-sm text-gray-600 line-clamp-2">
+        <span className="text-sm text-fg-muted line-clamp-2">
           {category.description || '-'}
         </span>
       ),
@@ -66,7 +67,7 @@ export default function CategoriesPage() {
       sortable: true,
       width: '10%',
       render: (category) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-500/15 text-blue-800 dark:text-blue-300">
           {category.videoCount || 0}
         </span>
       ),
@@ -86,8 +87,8 @@ export default function CategoriesPage() {
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
             category.isActive
-              ? 'bg-green-100 text-green-800'
-              : 'bg-gray-100 text-gray-800'
+              ? 'bg-brand-soft text-brand-strong'
+              : 'bg-surface-muted text-fg'
           }`}
         >
           {category.isActive ? 'Active' : 'Inactive'}
@@ -132,20 +133,23 @@ export default function CategoriesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
+    <div className="min-h-screen bg-surface-muted">
+      <header className="bg-surface border-b border-line">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/admin"
-              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Catégories</h1>
-              <p className="text-sm text-gray-500">Gérez les catégories de vidéos</p>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <Link
+                href="/admin"
+                className="p-2 text-fg-subtle hover:text-fg-muted hover:bg-surface-muted rounded-lg transition-colors"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Link>
+              <div>
+                <h1 className="text-2xl font-bold text-fg">Catégories</h1>
+                <p className="text-sm text-fg-subtle">Gérez les catégories de vidéos</p>
+              </div>
             </div>
+            <ThemeToggle />
           </div>
         </div>
       </header>

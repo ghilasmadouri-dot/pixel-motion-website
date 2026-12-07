@@ -89,19 +89,19 @@ export default function CookieConsentBanner() {
           className="fixed bottom-0 left-0 right-0 z-[200] p-4 sm:p-6"
         >
           <div className="mx-auto max-w-4xl">
-            <div className="rounded-2xl bg-white shadow-2xl ring-1 ring-gray-200 overflow-hidden">
+            <div className="rounded-2xl bg-surface shadow-2xl ring-1 ring-line overflow-hidden">
               {/* En-tête */}
               <div className="p-6">
                 <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 p-2 bg-green-100 rounded-full">
-                    <Cookie className="h-6 w-6 text-green-600" />
+                  <div className="flex-shrink-0 p-2 bg-brand-soft rounded-full">
+                    <Cookie className="h-6 w-6 text-brand" />
                   </div>
                   
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-gray-900">
+                    <h3 className="text-lg font-semibold text-fg">
                       Nous respectons votre vie privée
                     </h3>
-                    <p className="mt-2 text-sm text-gray-600">
+                    <p className="mt-2 text-sm text-fg-muted">
                       Nous utilisons des cookies pour améliorer votre expérience sur notre site, 
                       analyser le trafic et personnaliser le contenu. Vous pouvez accepter tous 
                       les cookies ou personnaliser vos préférences.
@@ -109,7 +109,7 @@ export default function CookieConsentBanner() {
                     
                     <Link 
                       href="/confidentialite" 
-                      className="mt-2 inline-block text-sm text-green-600 hover:text-green-500 underline"
+                      className="mt-2 inline-block text-sm text-brand hover:text-brand-hover underline"
                     >
                       En savoir plus sur notre politique de confidentialité
                     </Link>
@@ -117,7 +117,7 @@ export default function CookieConsentBanner() {
 
                   <button
                     onClick={rejectOptional}
-                    className="flex-shrink-0 p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                    className="flex-shrink-0 p-1 text-fg-subtle hover:text-fg-muted transition-colors"
                     aria-label="Fermer"
                   >
                     <X className="h-5 w-5" />
@@ -130,13 +130,13 @@ export default function CookieConsentBanner() {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="mt-6 space-y-4 border-t border-gray-200 pt-6"
+                    className="mt-6 space-y-4 border-t border-line pt-6"
                   >
                     {/* Cookies nécessaires */}
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-gray-900">Cookies nécessaires</p>
-                        <p className="text-sm text-gray-500">
+                        <p className="font-medium text-fg">Cookies nécessaires</p>
+                        <p className="text-sm text-fg-subtle">
                           Essentiels au fonctionnement du site
                         </p>
                       </div>
@@ -144,15 +144,15 @@ export default function CookieConsentBanner() {
                         type="checkbox"
                         checked={preferences.necessary}
                         disabled
-                        className="h-5 w-5 rounded border-gray-300 text-green-600 cursor-not-allowed opacity-60"
+                        className="h-5 w-5 rounded border-line text-brand cursor-not-allowed opacity-60"
                       />
                     </div>
 
                     {/* Cookies analytics */}
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-gray-900">Cookies analytiques</p>
-                        <p className="text-sm text-gray-500">
+                        <p className="font-medium text-fg">Cookies analytiques</p>
+                        <p className="text-sm text-fg-subtle">
                           Nous aident à comprendre comment vous utilisez le site
                         </p>
                       </div>
@@ -160,15 +160,15 @@ export default function CookieConsentBanner() {
                         type="checkbox"
                         checked={preferences.analytics}
                         onChange={(e) => setPreferences(p => ({ ...p, analytics: e.target.checked }))}
-                        className="h-5 w-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                        className="h-5 w-5 rounded border-line text-brand focus:ring-brand cursor-pointer"
                       />
                     </div>
 
                     {/* Cookies marketing */}
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-gray-900">Cookies marketing</p>
-                        <p className="text-sm text-gray-500">
+                        <p className="font-medium text-fg">Cookies marketing</p>
+                        <p className="text-sm text-fg-subtle">
                           Permettent de vous proposer du contenu personnalisé
                         </p>
                       </div>
@@ -176,7 +176,7 @@ export default function CookieConsentBanner() {
                         type="checkbox"
                         checked={preferences.marketing}
                         onChange={(e) => setPreferences(p => ({ ...p, marketing: e.target.checked }))}
-                        className="h-5 w-5 rounded border-gray-300 text-green-600 focus:ring-green-500 cursor-pointer"
+                        className="h-5 w-5 rounded border-line text-brand focus:ring-brand cursor-pointer"
                       />
                     </div>
                   </motion.div>
@@ -186,7 +186,7 @@ export default function CookieConsentBanner() {
                 <div className="mt-6 flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={acceptAll}
-                    className="flex-1 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors"
+                    className="flex-1 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-sm hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 transition-colors"
                   >
                     Accepter tout
                   </button>
@@ -194,14 +194,14 @@ export default function CookieConsentBanner() {
                   {showDetails ? (
                     <button
                       onClick={saveCustomPreferences}
-                      className="flex-1 rounded-lg bg-gray-100 px-4 py-2.5 text-sm font-semibold text-gray-900 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors"
+                      className="flex-1 rounded-lg bg-surface-muted px-4 py-2.5 text-sm font-semibold text-fg hover:bg-line focus:outline-none focus:ring-2 focus:ring-line focus:ring-offset-2 transition-colors"
                     >
                       Sauvegarder mes choix
                     </button>
                   ) : (
                     <button
                       onClick={() => setShowDetails(true)}
-                      className="flex-1 rounded-lg bg-gray-100 px-4 py-2.5 text-sm font-semibold text-gray-900 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors"
+                      className="flex-1 rounded-lg bg-surface-muted px-4 py-2.5 text-sm font-semibold text-fg hover:bg-line focus:outline-none focus:ring-2 focus:ring-line focus:ring-offset-2 transition-colors"
                     >
                       Personnaliser
                     </button>
@@ -209,7 +209,7 @@ export default function CookieConsentBanner() {
                   
                   <button
                     onClick={rejectOptional}
-                    className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors"
+                    className="flex-1 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-fg-muted hover:bg-surface-muted focus:outline-none focus:ring-2 focus:ring-line focus:ring-offset-2 transition-colors"
                   >
                     Refuser les optionnels
                   </button>

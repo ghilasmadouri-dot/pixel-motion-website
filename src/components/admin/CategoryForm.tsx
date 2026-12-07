@@ -160,15 +160,15 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between rounded-t-xl">
-          <h2 className="text-2xl font-bold text-gray-900">
+        <div className="sticky top-0 bg-surface border-b border-line px-6 py-4 flex items-center justify-between rounded-t-xl">
+          <h2 className="text-2xl font-bold text-fg">
             {category ? 'Modifier la catégorie' : 'Nouvelle catégorie'}
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-2 hover:bg-gray-100 rounded-lg"
+            className="text-fg-subtle hover:text-fg-muted transition-colors p-2 hover:bg-surface-muted rounded-lg"
           >
             <X className="h-5 w-5" />
           </button>
@@ -177,20 +177,20 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Message d'erreur */}
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-start gap-2">
+            <div className="bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg flex items-start gap-2">
               <span className="text-sm">{error}</span>
             </div>
           )}
 
           {/* Section: Informations de base */}
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+            <h3 className="text-sm font-semibold text-fg-muted uppercase tracking-wide">
               Informations de base
             </h3>
             
             {/* Nom */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-fg-muted mb-2">
                 Nom de la catégorie *
               </label>
               <input
@@ -198,21 +198,21 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-shadow"
+                className="w-full px-4 py-2.5 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-transparent transition-shadow bg-surface text-fg"
                 placeholder="Ex: Animation 3D"
               />
             </div>
 
             {/* Description */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-fg-muted mb-2">
                 Description
               </label>
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={3}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none transition-shadow"
+                className="w-full px-4 py-2.5 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-transparent resize-none transition-shadow bg-surface text-fg"
                 placeholder="Description de la catégorie..."
               />
             </div>
@@ -220,14 +220,14 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
 
           {/* Section: Apparence */}
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-fg-muted uppercase tracking-wide flex items-center gap-2">
               <Palette className="h-4 w-4" />
               Apparence
             </h3>
 
             {/* Sélecteur de couleur */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
+              <label className="block text-sm font-medium text-fg-muted mb-3">
                 Couleur de la catégorie
               </label>
 
@@ -238,8 +238,8 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
                   onClick={() => setColorMode('preset')}
                   className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                     colorMode === 'preset'
-                      ? 'bg-green-100 text-green-700 border-2 border-green-500'
-                      : 'bg-gray-100 text-gray-600 border-2 border-transparent hover:bg-gray-200'
+                      ? 'bg-brand-soft text-brand-strong border-2 border-brand'
+                      : 'bg-surface-muted text-fg-muted border-2 border-transparent hover:bg-line'
                   }`}
                 >
                   Couleurs prédéfinies
@@ -249,8 +249,8 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
                   onClick={() => setColorMode('custom')}
                   className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                     colorMode === 'custom'
-                      ? 'bg-green-100 text-green-700 border-2 border-green-500'
-                      : 'bg-gray-100 text-gray-600 border-2 border-transparent hover:bg-gray-200'
+                      ? 'bg-brand-soft text-brand-strong border-2 border-brand'
+                      : 'bg-surface-muted text-fg-muted border-2 border-transparent hover:bg-line'
                   }`}
                 >
                   Couleur personnalisée
@@ -267,8 +267,8 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
                       onClick={() => handleColorSelect(color.value)}
                       className={`aspect-square rounded-lg transition-all hover:scale-110 ${
                         formData.color === color.value
-                          ? 'ring-4 ring-offset-2 ring-gray-900 scale-110'
-                          : 'hover:ring-2 hover:ring-offset-1 hover:ring-gray-400'
+                          ? 'ring-4 ring-offset-2 ring-offset-surface ring-fg scale-110'
+                          : 'hover:ring-2 hover:ring-offset-1 hover:ring-line'
                       }`}
                       style={{ backgroundColor: color.value }}
                       title={color.name}
@@ -283,20 +283,20 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
                   <div className="flex gap-4">
                     {/* Color picker natif */}
                     <div className="flex-shrink-0">
-                      <label className="block text-xs text-gray-600 mb-2">
+                      <label className="block text-xs text-fg-muted mb-2">
                         Sélecteur
                       </label>
                       <input
                         type="color"
                         value={customColor}
                         onChange={handleCustomColorChange}
-                        className="h-12 w-20 rounded-lg border-2 border-gray-300 cursor-pointer"
+                        className="h-12 w-20 rounded-lg border-2 border-line cursor-pointer"
                       />
                     </div>
 
                     {/* Hex input */}
                     <div className="flex-1">
-                      <label className="block text-xs text-gray-600 mb-2">
+                      <label className="block text-xs text-fg-muted mb-2">
                         Code hexadécimal
                       </label>
                       <input
@@ -304,36 +304,36 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
                         value={customColor}
                         onChange={handleCustomColorInput}
                         placeholder="#10b981"
-                        className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent font-mono text-sm"
+                        className="w-full h-12 px-4 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-transparent font-mono text-sm bg-surface text-fg"
                       />
                     </div>
 
                     {/* Aperçu */}
                     <div className="flex-shrink-0">
-                      <label className="block text-xs text-gray-600 mb-2">
+                      <label className="block text-xs text-fg-muted mb-2">
                         Aperçu
                       </label>
                       <div
-                        className="h-12 w-20 rounded-lg border-2 border-gray-300"
+                        className="h-12 w-20 rounded-lg border-2 border-line"
                         style={{ backgroundColor: formData.color }}
                       />
                     </div>
                   </div>
 
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-fg-subtle">
                     💡 Astuce : Utilisez le sélecteur ou entrez un code hexadécimal (ex: #FF5733)
                   </p>
                 </div>
               )}
 
               {/* Aperçu avec le nom */}
-              <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <div className="mt-4 p-4 bg-surface-muted rounded-lg border border-line">
                 <div className="flex items-center gap-3">
                   <div
                     className="w-4 h-4 rounded-full"
                     style={{ backgroundColor: formData.color }}
                   />
-                  <span className="font-medium text-gray-900">
+                  <span className="font-medium text-fg">
                     {formData.name || 'Nom de la catégorie'}
                   </span>
                 </div>
@@ -342,7 +342,7 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
 
             {/* Icône */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
+              <label className="block text-sm font-medium text-fg-muted mb-3">
                 Icône (Lucide React)
               </label>
               <div className="grid grid-cols-9 gap-2">
@@ -351,10 +351,10 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
                     key={iconName}
                     type="button"
                     onClick={() => setFormData({ ...formData, icon: iconName })}
-                    className={`aspect-square flex items-center justify-center rounded-lg border-2 transition-all hover:bg-gray-50 ${
+                    className={`aspect-square flex items-center justify-center rounded-lg border-2 transition-all hover:bg-surface-muted ${
                       formData.icon === iconName
-                        ? 'border-green-500 bg-green-50 text-green-700'
-                        : 'border-gray-200 text-gray-600'
+                        ? 'border-brand bg-brand-soft text-brand-strong'
+                        : 'border-line text-fg-muted'
                     }`}
                     title={iconName}
                   >
@@ -366,7 +366,7 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
                 type="text"
                 value={formData.icon}
                 onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-                className="mt-3 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
+                className="mt-3 w-full px-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-transparent text-sm bg-surface text-fg"
                 placeholder="Ou entrez un nom d'icône Lucide"
               />
             </div>
@@ -374,22 +374,22 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
 
           {/* Section: Options */}
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+            <h3 className="text-sm font-semibold text-fg-muted uppercase tracking-wide">
               Options
             </h3>
 
             {/* Ordre */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-fg-muted mb-2">
                 Ordre d'affichage
               </label>
               <input
                 type="number"
                 value={formData.order}
                 onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) })}
-                className="w-32 px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-32 px-4 py-2.5 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-transparent bg-surface text-fg"
               />
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-fg-subtle">
                 Les catégories seront affichées par ordre croissant
               </p>
             </div>
@@ -401,31 +401,31 @@ export default function CategoryForm({ category, onClose, onSuccess }: CategoryF
                 id="isActive"
                 checked={formData.isActive}
                 onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                className="h-5 w-5 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                className="h-5 w-5 text-brand border-line rounded focus:ring-brand"
               />
-              <label htmlFor="isActive" className="text-sm font-medium text-gray-700">
+              <label htmlFor="isActive" className="text-sm font-medium text-fg-muted">
                 Catégorie active
               </label>
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-6 border-t border-gray-200">
+          <div className="flex justify-end gap-3 pt-6 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              className="px-6 py-2.5 text-sm font-medium text-fg-muted bg-surface-muted hover:bg-line rounded-lg transition-colors"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-6 py-2.5 text-sm font-medium text-on-brand bg-brand hover:bg-brand rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {loading ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-on-brand border-t-transparent" />
                   Enregistrement...
                 </>
               ) : (

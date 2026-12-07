@@ -87,7 +87,7 @@ const VideoCard = ({ video }: { video: Video }) => {
       whileHover="hover"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden border border-white/50 group"
+      className="bg-surface/90 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden border border-line/50 group"
     >
       <div className="relative aspect-video overflow-hidden">
         {video.isYouTube && video.youtubeId ? (
@@ -134,27 +134,27 @@ const VideoCard = ({ video }: { video: Video }) => {
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gray-100">
-            <p className="text-gray-500">Vidéo non disponible</p>
+          <div className="w-full h-full flex items-center justify-center bg-surface-muted">
+            <p className="text-fg-subtle">Vidéo non disponible</p>
           </div>
         )}
       </div>
 
       <div className="p-6">
         <div className="flex flex-wrap gap-2 mb-3">
-          <span className="inline-block px-3 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">
+          <span className="inline-block px-3 py-1 text-xs font-semibold text-brand-soft-fg bg-brand-soft rounded-full">
             {video.category}
           </span>
           {video.isYouTube && (
-            <span className="inline-block px-3 py-1 text-xs font-semibold text-red-600 bg-red-100 rounded-full">
+            <span className="inline-block px-3 py-1 text-xs font-semibold text-red-600 bg-red-100 dark:text-red-300 dark:bg-red-500/15 rounded-full">
               YouTube
             </span>
           )}
         </div>
-        <h3 className="text-xl font-semibold mb-2 text-green-800 line-clamp-2">
+        <h3 className="text-xl font-semibold mb-2 text-brand-strong line-clamp-2">
           {video.title}
         </h3>
-        <p className="text-gray-600 line-clamp-3">{video.description}</p>
+        <p className="text-fg-muted line-clamp-3">{video.description}</p>
       </div>
     </motion.div>
   );
@@ -323,8 +323,8 @@ const Portfolio: NextPage = () => {
       <>
         <BackgroundPattern />
         <div className="relative z-20 flex flex-col justify-center items-center h-screen gap-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-600 border-t-transparent" />
-          <p className="text-gray-600">Chargement du portfolio...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-brand border-t-transparent" />
+          <p className="text-fg-muted">Chargement du portfolio...</p>
         </div>
       </>
     );
@@ -340,7 +340,7 @@ const Portfolio: NextPage = () => {
           <p className="text-red-500 text-lg">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors"
+            className="px-6 py-3 bg-brand text-on-brand rounded-xl hover:bg-brand transition-colors"
           >
             Réessayer
           </button>
@@ -359,29 +359,29 @@ const Portfolio: NextPage = () => {
       </div>
 
       {/* Overlay */}
-      <div className="fixed inset-0 bg-white/10 backdrop-blur-[0.5px] pointer-events-none z-10" />
+      <div className="fixed inset-0 bg-surface/10 backdrop-blur-[0.5px] pointer-events-none z-10" />
 
       {/* Contenu principal */}
       <div className="relative z-20 min-h-screen">
         <Header />
         
         <div className="container mx-auto px-4 py-8 mt-24">
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-pretty text-green-800 mb-8 text-center">
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-pretty text-brand-strong mb-8 text-center">
             Mon Portfolio professionnel
           </h1>
 
           {/* Compteur de résultats */}
           {filteredVideos.length > 0 && (
-            <p className="text-center mb-6 text-gray-700 text-lg">
+            <p className="text-center mb-6 text-fg-muted text-lg">
               {filteredVideos.length} vidéo{filteredVideos.length > 1 ? 's' : ''} trouvée{filteredVideos.length > 1 ? 's' : ''}
               {searchQuery && (
                 <span>
-                  {' '}contenant "<strong className="text-orange-400">{searchQuery}</strong>"
+                  {' '}contenant "<strong className="text-accent">{searchQuery}</strong>"
                 </span>
               )}
               {selectedCategory && (
                 <span>
-                  {' '}dans la catégorie <strong className="text-green-600">{selectedCategory}</strong>
+                  {' '}dans la catégorie <strong className="text-brand">{selectedCategory}</strong>
                 </span>
               )}
             </p>
@@ -398,20 +398,20 @@ const Portfolio: NextPage = () => {
             >
               <div className="relative w-full max-w-lg">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Search size={18} className="text-gray-500" />
+                  <Search size={18} className="text-fg-subtle" />
                 </div>
                 <input
                   type="text"
                   placeholder="Rechercher par titre ou description..."
                   value={searchQuery}
                   onChange={handleSearchChange}
-                  className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-gray-300 bg-white/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-green-600 transition-all duration-200 placeholder-gray-500"
+                  className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-line bg-surface/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-all duration-200 placeholder-fg-subtle"
                   aria-label="Rechercher dans le portfolio"
                 />
                 {(searchQuery || selectedCategory) && (
                   <button
                     onClick={resetFilters}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-orange-400 transition-colors"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-fg-subtle hover:text-accent transition-colors"
                     aria-label="Réinitialiser les filtres"
                   >
                     <X size={20} />
@@ -430,8 +430,8 @@ const Portfolio: NextPage = () => {
               <motion.button
                 className={`px-6 py-3 rounded-xl text-sm font-semibold transition-all duration-200 backdrop-blur-sm ${
                   selectedCategory === null
-                    ? 'bg-green-600 text-white shadow-lg'
-                    : 'bg-white/80 text-green-800 hover:bg-green-50 border border-green-200'
+                    ? 'bg-brand text-on-brand shadow-lg'
+                    : 'bg-surface/80 text-brand-strong hover:bg-brand-soft border border-brand/30'
                 }`}
                 onClick={() => setSelectedCategory(null)}
                 whileHover={{ scale: 1.05 }}
@@ -447,8 +447,8 @@ const Portfolio: NextPage = () => {
                     key={category}
                     className={`px-6 py-3 rounded-xl text-sm font-semibold transition-all duration-200 backdrop-blur-sm ${
                       selectedCategory === category
-                        ? 'bg-green-600 text-white shadow-lg'
-                        : 'bg-white/80 text-green-800 hover:bg-green-50 border border-green-200'
+                        ? 'bg-brand text-on-brand shadow-lg'
+                        : 'bg-surface/80 text-brand-strong hover:bg-brand-soft border border-brand/30'
                     }`}
                     onClick={() => setSelectedCategory(category)}
                     whileHover={{ scale: 1.05 }}
@@ -484,12 +484,12 @@ const Portfolio: NextPage = () => {
               transition={{ duration: 0.5, ease: "easeOut" }}
               className="text-center py-12"
             >
-              <p className="text-gray-600 text-lg mb-4">
+              <p className="text-fg-muted text-lg mb-4">
                 Aucun projet ne correspond à vos critères de recherche.
               </p>
               <button
                 onClick={resetFilters}
-                className="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors font-semibold"
+                className="px-6 py-3 bg-brand text-on-brand rounded-xl hover:bg-brand transition-colors font-semibold"
               >
                 Réinitialiser les filtres
               </button>

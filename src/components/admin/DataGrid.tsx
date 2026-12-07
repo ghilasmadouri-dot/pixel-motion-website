@@ -226,9 +226,9 @@ export default function DataGrid<T extends Record<string, unknown>>({
     if (value === null || value === undefined) return '-';
     if (typeof value === 'boolean') {
       return value ? (
-        <Check className="h-4 w-4 text-green-500" />
+        <Check className="h-4 w-4 text-brand" />
       ) : (
-        <X className="h-4 w-4 text-gray-400" />
+        <X className="h-4 w-4 text-fg-subtle" />
       );
     }
     if (value instanceof Date) {
@@ -242,17 +242,17 @@ export default function DataGrid<T extends Record<string, unknown>>({
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+    <div className="bg-surface rounded-xl shadow-sm border border-line">
       {/* En-tête */}
-      <div className="px-6 py-4 border-b border-gray-200">
+      <div className="px-6 py-4 border-b border-line">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
+          <h2 className="text-xl font-semibold text-fg">{title}</h2>
 
           <div className="flex items-center gap-2">
             {onAdd && (
               <button
                 onClick={onAdd}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-brand text-on-brand rounded-lg hover:bg-brand transition-colors"
               >
                 <Plus className="h-4 w-4" />
                 Ajouter
@@ -262,7 +262,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
             <button
               onClick={fetchData}
               disabled={loading}
-              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 text-fg-subtle hover:text-fg-muted hover:bg-surface-muted rounded-lg transition-colors"
               title="Rafraîchir"
             >
               <RefreshCw className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`} />
@@ -272,16 +272,16 @@ export default function DataGrid<T extends Record<string, unknown>>({
       </div>
 
       {/* Barre de recherche et filtres */}
-      <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
+      <div className="px-6 py-4 border-b border-line bg-surface-muted">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-fg-subtle" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              className="w-full pl-10 pr-4 py-2 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-brand bg-surface text-fg"
             />
             {searchInput && (
               <button
@@ -290,7 +290,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
                   setSearch('');
                   setPage(1);
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-muted"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -299,11 +299,11 @@ export default function DataGrid<T extends Record<string, unknown>>({
 
           {filters.map((filter) => (
             <div key={filter.key} className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-gray-400" />
+              <Filter className="h-4 w-4 text-fg-subtle" />
               <select
                 value={activeFilters[filter.key] || 'all'}
                 onChange={(e) => handleFilterChange(filter.key, e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                className="px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-brand focus:border-brand bg-surface text-fg"
               >
                 <option value="all">{filter.label}</option>
                 {filter.options.map((opt) => (
@@ -318,7 +318,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
 
         {selectedIds.size > 0 && (
           <div className="mt-4 flex items-center gap-4">
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-fg-muted">
               {selectedIds.size} élément(s) sélectionné(s)
             </span>
 
@@ -326,7 +326,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
               <>
                 {deleteConfirm ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-red-600">Confirmer la suppression ?</span>
+                    <span className="text-sm text-red-600 dark:text-red-300">Confirmer la suppression ?</span>
                     <button
                       onClick={handleDelete}
                       disabled={deleting}
@@ -336,7 +336,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
                     </button>
                     <button
                       onClick={() => setDeleteConfirm(false)}
-                      className="px-3 py-1 bg-gray-200 text-gray-700 text-sm rounded-lg hover:bg-gray-300"
+                      className="px-3 py-1 bg-line text-fg-muted text-sm rounded-lg hover:bg-line"
                     >
                       Non
                     </button>
@@ -344,7 +344,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
                 ) : (
                   <button
                     onClick={() => setDeleteConfirm(true)}
-                    className="inline-flex items-center gap-1 px-3 py-1 text-red-600 hover:bg-red-50 rounded-lg transition-colors text-sm"
+                    className="inline-flex items-center gap-1 px-3 py-1 text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/15 rounded-lg transition-colors text-sm"
                   >
                     <Trash2 className="h-4 w-4" />
                     Supprimer
@@ -358,7 +358,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
                 setSelectedIds(new Set());
                 setSelectAll(false);
               }}
-              className="text-sm text-gray-500 hover:text-gray-700"
+              className="text-sm text-fg-subtle hover:text-fg-muted"
             >
               Désélectionner tout
             </button>
@@ -371,19 +371,19 @@ export default function DataGrid<T extends Record<string, unknown>>({
         {error ? (
           <div className="p-8 text-center text-red-500">{error}</div>
         ) : loading && data.length === 0 ? (
-          <div className="p-8 text-center text-gray-500">Chargement...</div>
+          <div className="p-8 text-center text-fg-subtle">Chargement...</div>
         ) : data.length === 0 ? (
-          <div className="p-8 text-center text-gray-500">Aucun résultat trouvé</div>
+          <div className="p-8 text-center text-fg-subtle">Aucun résultat trouvé</div>
         ) : (
           <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-surface-muted border-b border-line">
               <tr>
                 <th className="px-4 py-3 w-12">
                   <input
                     type="checkbox"
                     checked={selectAll}
                     onChange={toggleSelectAll}
-                    className="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500"
+                    className="h-4 w-4 rounded border-line text-brand focus:ring-brand"
                   />
                 </th>
 
@@ -394,8 +394,8 @@ export default function DataGrid<T extends Record<string, unknown>>({
                   return (
                     <th
                       key={colKey}
-                      className={`px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider ${
-                        column.sortable ? 'cursor-pointer hover:bg-gray-100 select-none' : ''
+                      className={`px-4 py-3 text-left text-xs font-medium text-fg-subtle uppercase tracking-wider ${
+                        column.sortable ? 'cursor-pointer hover:bg-surface-muted select-none' : ''
                       }`}
                       style={{ width: column.width }}
                       onClick={() => {
@@ -407,7 +407,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
                       <div className="flex items-center gap-1">
                         {column.label}
                         {column.sortable && (
-                          <span className={isSorted ? 'text-green-600' : 'text-gray-400'}>
+                          <span className={isSorted ? 'text-brand' : 'text-fg-subtle'}>
                             {isSorted ? (
                               sortOrder === 'asc' ? (
                                 <ArrowUp className="h-3 w-3" />
@@ -424,13 +424,13 @@ export default function DataGrid<T extends Record<string, unknown>>({
                   );
                 })}
 
-                <th className="px-4 py-3 w-24 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-4 py-3 w-24 text-right text-xs font-medium text-fg-subtle uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-line">
               {data.map((item) => {
                 const id = String(item[idField]);
                 const isSelected = selectedIds.has(id);
@@ -438,19 +438,19 @@ export default function DataGrid<T extends Record<string, unknown>>({
                 return (
                   <tr
                     key={id}
-                    className={`hover:bg-gray-50 ${isSelected ? 'bg-green-50' : ''}`}
+                    className={`hover:bg-surface-muted ${isSelected ? 'bg-brand-soft' : ''}`}
                   >
                     <td className="px-4 py-3">
                       <input
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleSelect(id)}
-                        className="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500"
+                        className="h-4 w-4 rounded border-line text-brand focus:ring-brand"
                       />
                     </td>
 
                     {columns.map((column) => (
-                      <td key={String(column.key)} className="px-4 py-3 text-sm text-gray-900">
+                      <td key={String(column.key)} className="px-4 py-3 text-sm text-fg">
                         {renderCell(item, column)}
                       </td>
                     ))}
@@ -460,7 +460,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
                         {onView && (
                           <button
                             onClick={() => onView(item)}
-                            className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded"
+                            className="p-1.5 text-fg-subtle hover:text-blue-600 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-500/15 rounded"
                             title="Voir"
                           >
                             <Eye className="h-4 w-4" />
@@ -469,7 +469,7 @@ export default function DataGrid<T extends Record<string, unknown>>({
                         {onEdit && (
                           <button
                             onClick={() => onEdit(item)}
-                            className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded"
+                            className="p-1.5 text-fg-subtle hover:text-brand-hover hover:bg-brand-soft rounded"
                             title="Modifier"
                           >
                             <Edit className="h-4 w-4" />
@@ -487,8 +487,8 @@ export default function DataGrid<T extends Record<string, unknown>>({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="text-sm text-gray-500">
+        <div className="px-6 py-4 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="text-sm text-fg-subtle">
             Affichage de {(page - 1) * limit + 1} à{' '}
             {Math.min(page * limit, total)} sur {total} résultats
           </div>
@@ -497,33 +497,33 @@ export default function DataGrid<T extends Record<string, unknown>>({
             <button
               onClick={() => setPage(1)}
               disabled={page === 1}
-              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 text-fg-subtle hover:text-fg-muted hover:bg-surface-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ChevronsLeft className="h-4 w-4" />
             </button>
             <button
               onClick={() => setPage(p => p - 1)}
               disabled={page === 1}
-              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 text-fg-subtle hover:text-fg-muted hover:bg-surface-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
 
-            <span className="px-4 py-2 text-sm text-gray-700">
+            <span className="px-4 py-2 text-sm text-fg-muted">
               Page {page} / {totalPages}
             </span>
 
             <button
               onClick={() => setPage(p => p + 1)}
               disabled={page === totalPages}
-              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 text-fg-subtle hover:text-fg-muted hover:bg-surface-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
             <button
               onClick={() => setPage(totalPages)}
               disabled={page === totalPages}
-              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 text-fg-subtle hover:text-fg-muted hover:bg-surface-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ChevronsRight className="h-4 w-4" />
             </button>

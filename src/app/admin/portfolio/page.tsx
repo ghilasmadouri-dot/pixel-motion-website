@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowLeft, Play, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 import DataGrid, { Column } from '@/components/admin/DataGrid';
 import Modal from '@/components/admin/Modal';
 import VideoForm from '@/components/admin/VideoForm';
@@ -76,7 +77,7 @@ export default function PortfolioPage() {
         const thumbnail = video.thumbnailUrl || (youtubeId ? `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg` : '');
         
         return (
-          <div className="relative w-24 h-14 rounded overflow-hidden bg-gray-100 group">
+          <div className="relative w-24 h-14 rounded overflow-hidden bg-surface-muted group">
             {thumbnail ? (
               <img
                 src={thumbnail}
@@ -90,8 +91,8 @@ export default function PortfolioPage() {
                 }}
               />
             ) : (
-              <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                <Play className="h-6 w-6 text-gray-400" />
+              <div className="w-full h-full bg-line flex items-center justify-center">
+                <Play className="h-6 w-6 text-fg-subtle" />
               </div>
             )}
             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
@@ -107,9 +108,9 @@ export default function PortfolioPage() {
       sortable: true,
       render: (video) => (
         <div>
-          <p className="font-medium text-gray-900 line-clamp-1">{video.title}</p>
+          <p className="font-medium text-fg line-clamp-1">{video.title}</p>
           {video.description && (
-            <p className="text-xs text-gray-500 line-clamp-1">{video.description}</p>
+            <p className="text-xs text-fg-subtle line-clamp-1">{video.description}</p>
           )}
         </div>
       ),
@@ -120,11 +121,11 @@ export default function PortfolioPage() {
       sortable: true,
       render: (video) =>
         video.category ? (
-          <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
+          <span className="px-2 py-1 bg-surface-muted text-fg-muted text-xs rounded-full">
             {categoryLabels[video.category] || video.category}
           </span>
         ) : (
-          <span className="text-gray-400 text-xs">-</span>
+          <span className="text-fg-subtle text-xs">-</span>
         ),
     },
     {
@@ -133,12 +134,12 @@ export default function PortfolioPage() {
       render: (video) => (
         <div className="flex flex-wrap gap-1 max-w-[200px]">
           {video.tags?.slice(0, 3).map((tag, i) => (
-            <span key={i} className="px-1.5 py-0.5 bg-blue-50 text-blue-600 text-xs rounded">
+            <span key={i} className="px-1.5 py-0.5 bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 text-xs rounded">
               {tag}
             </span>
           ))}
           {video.tags?.length > 3 && (
-            <span className="text-xs text-gray-400">+{video.tags.length - 3}</span>
+            <span className="text-xs text-fg-subtle">+{video.tags.length - 3}</span>
           )}
         </div>
       ),
@@ -147,7 +148,7 @@ export default function PortfolioPage() {
       key: 'viewCount',
       label: 'Vues',
       sortable: true,
-      render: (video) => <span className="text-sm text-gray-500">{video.viewCount || 0}</span>,
+      render: (video) => <span className="text-sm text-fg-subtle">{video.viewCount || 0}</span>,
     },
     {
       key: 'active',
@@ -156,7 +157,7 @@ export default function PortfolioPage() {
       render: (video) => (
         <span
           className={`px-2 py-1 text-xs rounded-full ${
-            video.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+            video.active ? 'bg-brand-soft text-brand-strong' : 'bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-300'
           }`}
         >
           {video.active ? 'Actif' : 'Inactif'}
@@ -168,7 +169,7 @@ export default function PortfolioPage() {
       label: 'Créé le',
       sortable: true,
       render: (video) => (
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-fg-subtle">
           {new Date(video.createdAt).toLocaleDateString('fr-FR')}
         </span>
       ),
@@ -237,20 +238,23 @@ export default function PortfolioPage() {
   const viewingYoutubeId = viewingVideo ? extractYouTubeId(viewingVideo.videoUrl) : null;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
+    <div className="min-h-screen bg-surface-muted">
+      <header className="bg-surface border-b border-line">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/admin"
-              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Portfolio</h1>
-              <p className="text-sm text-gray-500">Gérez les vidéos de votre portfolio</p>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <Link
+                href="/admin"
+                className="p-2 text-fg-subtle hover:text-fg-muted hover:bg-surface-muted rounded-lg transition-colors"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Link>
+              <div>
+                <h1 className="text-2xl font-bold text-fg">Portfolio</h1>
+                <p className="text-sm text-fg-subtle">Gérez les vidéos de votre portfolio</p>
+              </div>
             </div>
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -317,17 +321,17 @@ export default function PortfolioPage() {
             <div className="flex items-center justify-between">
               <div>
                 {viewingVideo.category && (
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-fg-subtle">
                     Catégorie : {categoryLabels[viewingVideo.category] || viewingVideo.category}
                   </p>
                 )}
-                <p className="text-sm text-gray-500">Vues : {viewingVideo.viewCount || 0}</p>
+                <p className="text-sm text-fg-subtle">Vues : {viewingVideo.viewCount || 0}</p>
               </div>
               <a
                 href={viewingVideo.videoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm text-red-600 hover:text-red-700"
+                className="inline-flex items-center gap-2 text-sm text-red-600 dark:text-red-300 hover:text-red-700 dark:hover:text-red-300"
               >
                 <ExternalLink className="h-4 w-4" />
                 Voir sur YouTube
