@@ -28,7 +28,7 @@ export default function LoginForm() {
   const errorParam = searchParams.get('error');
 
   const isAdmin = session?.user?.role === 'admin';
-  // Le middleware ajoute callbackUrl quand il refuse l'accès à l'admin :
+  // La protection de l'admin (app/admin/layout.tsx) ajoute callbackUrl quand elle refuse l'accès :
   // dans ce cas, renvoyer vers l'admin ferait une boucle infinie.
   const sentBackByMiddleware = requestedCallback !== null;
   const blockedSession = status === 'authenticated' && !justSignedIn && (!isAdmin || sentBackByMiddleware);
@@ -58,8 +58,9 @@ export default function LoginForm() {
         setError(result.error);
       } else if (result?.ok) {
         setJustSignedIn(true);
-        router.push(callbackUrl);
-        router.refresh();
+        // Rechargement complet : si l'admin refuse la session, la page de
+        // connexion repart de zéro et affiche la raison au lieu de tourner sans fin
+        window.location.assign(callbackUrl);
       }
     } catch (err) {
       setError('Une erreur inattendue s\'est produite');
