@@ -131,20 +131,18 @@ export const AnimatedSection = memo(function AnimatedSection({
     }
   }, [isInView, hasAnimated]);
 
-  // Si l'utilisateur préfère moins de mouvement, afficher directement
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
   const variants = createVariants(animation, direction, duration);
 
+  // Si l'utilisateur préfère moins de mouvement, afficher le contenu tout de suite.
+  // On garde le même élément motion.div que le rendu serveur : le remplacer par une
+  // simple <div> laissait l'opacité à 0 après l'hydratation (page vide).
   return (
     <motion.div
       ref={ref}
       initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
+      animate={isInView || prefersReducedMotion ? 'visible' : 'hidden'}
       variants={variants}
-      transition={{ delay }}
+      transition={prefersReducedMotion ? { duration: 0 } : { delay }}
       className={className}
       style={{ willChange: 'opacity, transform' }}
     >
