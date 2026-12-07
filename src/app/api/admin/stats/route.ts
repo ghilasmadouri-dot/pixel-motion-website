@@ -5,7 +5,6 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Video from '@/models/Video';
-import Article from '@/models/Article';
 import Category from '@/models/Category';
 
 export async function GET() {
@@ -30,15 +29,6 @@ export async function GET() {
     ]);
 
     const totalViews = totalViewsResult[0]?.total || 0;
-
-    // Statistiques des articles
-    const [totalArticles, publishedArticles, draftArticles, archivedArticles] =
-      await Promise.all([
-        Article.countDocuments(),
-        Article.countDocuments({ status: 'published' }),
-        Article.countDocuments({ status: 'draft' }),
-        Article.countDocuments({ status: 'archived' }),
-      ]);
 
     // Statistiques des catégories
     const [totalCategories, activeCategories] = await Promise.all([
@@ -70,13 +60,8 @@ export async function GET() {
     });
 
     // Activité récente (derniers éléments créés/modifiés)
-    const [recentVideos, recentArticles, recentCategories] = await Promise.all([
+    const [recentVideos, recentCategories] = await Promise.all([
       Video.find()
-        .sort({ updatedAt: -1 })
-        .limit(3)
-        .select('title updatedAt createdAt')
-        .lean(),
-      Article.find()
         .sort({ updatedAt: -1 })
         .limit(3)
         .select('title updatedAt createdAt')
@@ -98,14 +83,6 @@ export async function GET() {
           : 'created') as 'created' | 'updated',
         date: v.updatedAt.toISOString(),
       })),
-      ...recentArticles.map((a) => ({
-        type: 'article' as const,
-        title: a.title,
-        action: (a.updatedAt.getTime() > a.createdAt.getTime() + 1000
-          ? 'updated'
-          : 'created') as 'created' | 'updated',
-        date: a.updatedAt.toISOString(),
-      })),
       ...recentCategories.map((c) => ({
         type: 'category' as const,
         title: c.name,
@@ -125,12 +102,6 @@ export async function GET() {
         draft: draftVideos,
         archived: archivedVideos,
         totalViews,
-      },
-      articles: {
-        total: totalArticles,
-        published: publishedArticles,
-        draft: draftArticles,
-        archived: archivedArticles,
       },
       categories: {
         total: totalCategories,

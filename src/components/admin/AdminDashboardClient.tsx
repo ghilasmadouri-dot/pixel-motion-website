@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Video,
-  FileText,
   Eye,
   TrendingUp,
   BarChart3,
@@ -21,12 +20,6 @@ interface Stats {
     archived: number;
     totalViews: number;
   };
-  articles: {
-    total: number;
-    published: number;
-    draft: number;
-    archived: number;
-  };
   categories: {
     total: number;
     active: number;
@@ -38,7 +31,7 @@ interface Stats {
     }[];
   };
   recentActivity: {
-    type: 'video' | 'article' | 'category';
+    type: 'video' | 'category';
     title: string;
     action: 'created' | 'updated';
     date: string;
@@ -96,17 +89,6 @@ export default function AdminDashboardClient() {
       ],
     },
     {
-      title: 'Articles',
-      value: stats.articles.total,
-      icon: FileText,
-      color: 'bg-orange-500',
-      link: '/admin/blog',
-      details: [
-        { label: 'Publiés', value: stats.articles.published },
-        { label: 'Brouillons', value: stats.articles.draft },
-      ],
-    },
-    {
       title: 'Catégories',
       value: stats.categories.total,
       icon: Tag,
@@ -135,13 +117,6 @@ export default function AdminDashboardClient() {
       color: 'from-green-600 to-green-700',
     },
     {
-      name: 'Blog',
-      href: '/admin/blog',
-      icon: FileText,
-      description: 'Gérer les articles',
-      color: 'from-orange-500 to-orange-600',
-    },
-    {
       name: 'Catégories',
       href: '/admin/categories',
       icon: Tag,
@@ -153,7 +128,7 @@ export default function AdminDashboardClient() {
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Statistiques principales */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-12">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-12">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -249,12 +224,10 @@ export default function AdminDashboardClient() {
               stats.recentActivity.map((activity, index) => {
                 const icons = {
                   video: Video,
-                  article: FileText,
                   category: Tag,
                 };
                 const colors = {
                   video: 'text-blue-600 bg-blue-50',
-                  article: 'text-orange-600 bg-orange-50',
                   category: 'text-purple-600 bg-purple-50',
                 };
                 const Icon = icons[activity.type];
@@ -294,7 +267,7 @@ export default function AdminDashboardClient() {
       {/* Actions rapides */}
       <div className="bg-white rounded-lg shadow-sm p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-6">Actions rapides</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {quickActions.map((action) => {
             const Icon = action.icon;
             return (
