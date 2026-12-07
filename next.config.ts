@@ -1,4 +1,5 @@
 import { withNextVideo } from 'next-video/process';
+import packageJson from './package.json';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -6,6 +7,8 @@ const nextConfig = {
   
   env: {
     MONGODB_URI: process.env.MONGODB_URI,
+    // Version du site affichée dans le pied de page (source : package.json)
+    NEXT_PUBLIC_APP_VERSION: packageJson.version,
   },
   
   images: {

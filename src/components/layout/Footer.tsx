@@ -101,6 +101,9 @@ export default function Footer() {
         <p className="mt-10 text-center text-sm/6 text-gray-500">
           &copy; 2026 - Pixel Motion - Ghilas Madouri. Tous droits réservés.
         </p>
+        <p className="mt-2 text-center text-xs text-gray-400">
+          Version {process.env.NEXT_PUBLIC_APP_VERSION}
+        </p>
       </div>
     </footer>
    
