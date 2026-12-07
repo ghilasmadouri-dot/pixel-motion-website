@@ -1,21 +1,22 @@
 'use client'
 
 import { useState, useEffect } from 'react';
-import { signIn, useSession } from 'next-auth/react';
+import { signIn, signOut, useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Loader2, AlertCircle, LogOut } from 'lucide-react';
 
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [justSignedIn, setJustSignedIn] = useState(false);
 
   // Récupérer l'URL de callback
   // N'accepter qu'un chemin interne au site (évite les redirections vers un site externe)
@@ -26,12 +27,18 @@ export default function LoginForm() {
       : '/admin';
   const errorParam = searchParams.get('error');
 
-  // Rediriger si déjà connecté - dans un useEffect
+  const isAdmin = session?.user?.role === 'admin';
+  // Le middleware ajoute callbackUrl quand il refuse l'accès à l'admin :
+  // dans ce cas, renvoyer vers l'admin ferait une boucle infinie.
+  const sentBackByMiddleware = requestedCallback !== null;
+  const blockedSession = status === 'authenticated' && !justSignedIn && (!isAdmin || sentBackByMiddleware);
+
+  // Déjà connecté en admin et arrivé ici directement : aller à l'admin
   useEffect(() => {
-    if (status === 'authenticated') {
-      router.push('/admin');
+    if (status === 'authenticated' && isAdmin && !sentBackByMiddleware && !justSignedIn) {
+      router.replace('/admin');
     }
-  }, [status, router]);
+  }, [status, isAdmin, sentBackByMiddleware, justSignedIn, router]);
 
   // Gérer la soumission du formulaire
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,6 +57,7 @@ export default function LoginForm() {
       if (result?.error) {
         setError(result.error);
       } else if (result?.ok) {
+        setJustSignedIn(true);
         router.push(callbackUrl);
         router.refresh();
       }
@@ -60,6 +68,35 @@ export default function LoginForm() {
       setIsLoading(false);
     }
   };
+
+  // Session ouverte mais refusée par l'admin (compte sans droits, ou session
+  // qui n'est plus valide) : expliquer et proposer de se déconnecter
+  if (blockedSession) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-surface-muted px-4">
+        <div className="w-full max-w-md rounded-2xl bg-surface p-8 text-center shadow-sm ring-1 ring-line">
+          <AlertCircle className="mx-auto h-10 w-10 text-accent" />
+          <h2 className="mt-4 text-xl font-bold text-fg">Accès à l'administration refusé</h2>
+          <p className="mt-3 text-sm text-fg-muted">
+            {isAdmin
+              ? "Votre session n'est plus reconnue. Déconnectez-vous puis reconnectez-vous."
+              : `Vous êtes connecté${session?.user?.email ? ` (${session.user.email})` : ''}, mais ce compte n'a pas les droits d'administration.`}
+          </p>
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: '/login' })}
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand hover:bg-brand-hover transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+            Se déconnecter et changer de compte
+          </button>
+          <Link href="/" className="mt-4 inline-block text-sm text-fg-muted hover:text-brand-hover">
+            ← Retour au site
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   // Afficher un loader pendant la vérification de session ou la redirection
   if (status === 'loading' || status === 'authenticated') {
@@ -138,7 +175,7 @@ export default function LoginForm() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full rounded-lg border-0 px-4 py-3 text-fg shadow-sm ring-1 ring-inset ring-line placeholder:text-fg-subtle focus:ring-2 focus:ring-inset focus:ring-brand sm:text-sm"
+                  className="block w-full rounded-lg border-0 px-4 py-3 bg-surface text-fg shadow-sm ring-1 ring-inset ring-line placeholder:text-fg-subtle focus:ring-2 focus:ring-inset focus:ring-brand sm:text-sm"
                   placeholder="votre@email.com"
                 />
               </div>
@@ -161,7 +198,7 @@ export default function LoginForm() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full rounded-lg border-0 px-4 py-3 pr-12 text-fg shadow-sm ring-1 ring-inset ring-line placeholder:text-fg-subtle focus:ring-2 focus:ring-inset focus:ring-brand sm:text-sm"
+                  className="block w-full rounded-lg border-0 px-4 py-3 pr-12 bg-surface text-fg shadow-sm ring-1 ring-inset ring-line placeholder:text-fg-subtle focus:ring-2 focus:ring-inset focus:ring-brand sm:text-sm"
                   placeholder="••••••••"
                 />
                 <button
