@@ -2,11 +2,13 @@
 const mongoose = require('mongoose');
 require('dotenv').config();
 
-// IMPORTANT: Définissez votre URI MongoDB ici si la variable d'environnement n'est pas définie
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://lefevreflorent:OUIqFWiUflIsEUSa@cluster0.lu22j.mongodb.net/gaia?retryWrites=true&w=majority';
+const MONGODB_URI = process.env.MONGODB_URI;
+if (!MONGODB_URI) {
+  console.error('MONGODB_URI manquant dans .env');
+  process.exit(1);
+}
 
 console.log('Tentative de connexion à MongoDB...');
-console.log('URI MongoDB:', MONGODB_URI);
 
 // Connecter à MongoDB
 mongoose.connect(MONGODB_URI)
