@@ -7,10 +7,8 @@ import Link from 'next/link'
 
 // Navigation items
 const navigation = [
-  { name: 'Accueil', href: '/' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'C.V.', href: '/cv' },
-  { name: 'Contact', href: '/contact' },
   { name: 'A propos', href: '/about' },
 ]
 

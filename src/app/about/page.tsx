@@ -81,12 +81,12 @@ export default function AboutPage() {
                     </p>
                     
                     <div className="mt-10 flex gap-x-6">
-                      <Link
-                        href="/contact"
+                      <a
+                        href="mailto:madourighilas0@gmail.com"
                         className="rounded-lg bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-green-500 transition-colors"
                       >
                         Me contacter
-                      </Link>
+                      </a>
                       <Link
                         href="/portfolio"
                         className="rounded-lg bg-white px-6 py-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors"
@@ -204,13 +204,13 @@ export default function AboutPage() {
                 Devis gratuit et personnalisé.
               </p>
               <div className="mt-8">
-                <Link
-                  href="/contact"
+                <a
+                  href="mailto:madourighilas0@gmail.com"
                   className="inline-flex items-center rounded-lg bg-white px-8 py-4 text-base font-semibold text-green-600 shadow-sm hover:bg-green-50 transition-colors"
                 >
                   Démarrer un projet
                   <span className="ml-2">→</span>
-                </Link>
+                </a>
               </div>
             </div>
           </section>

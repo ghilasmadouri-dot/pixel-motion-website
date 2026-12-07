@@ -38,6 +38,17 @@ const nextConfig = {
     ];
   },
   
+  // La page d'accueil a été supprimée : l'adresse principale mène au portfolio
+  async redirects() {
+    return [
+      {
+        source: '/',
+        destination: '/portfolio',
+        permanent: false,
+      },
+    ];
+  },
+
   async rewrites() {
     return [
       {

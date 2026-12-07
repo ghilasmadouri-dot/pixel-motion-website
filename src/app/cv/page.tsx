@@ -160,7 +160,7 @@ const CV: NextPage = () => {
                       </div>
                       <div className="flex items-center text-gray-600">
                         <span className="text-orange-400 mr-3">✉️</span>
-                        <span className="font-medium">ghilaszmadouri@gmail.com</span>
+                        <span className="font-medium">madourighilas0@gmail.com</span>
                       </div>
                       <div className="flex items-center text-gray-600">
                         <span className="text-orange-400 mr-3">📍</span>
@@ -337,7 +337,7 @@ const CV: NextPage = () => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a 
-                  href="mailto:ghilaszmadouri@gmail.com"
+                  href="mailto:madourighilas0@gmail.com"
                   className="rounded-xl bg-green-800 px-8 py-4 text-lg font-semibold text-white shadow-lg hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 text-center"
                 >
                   Me contacter 📞
